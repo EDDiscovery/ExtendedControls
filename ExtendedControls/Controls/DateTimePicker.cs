@@ -307,6 +307,7 @@ namespace ExtendedControls
                     else
                     {
                         selectedpart = i;
+                        //System.Diagnostics.Debug.WriteLine($"DateTimePicker Selected {selectedpart}");
                         Focus();
                         Invalidate();
                         break;
@@ -345,6 +346,7 @@ namespace ExtendedControls
                 if (findprev >= 0)
                 {
                     selectedpart = findprev;
+                    //System.Diagnostics.Debug.WriteLine($"DateTimePicker Selected {selectedpart}");
                     Invalidate();
                 }
             }
@@ -357,17 +359,21 @@ namespace ExtendedControls
                 if (findnext < partslist.Count )
                 {
                     selectedpart = findnext;
+                    //System.Diagnostics.Debug.WriteLine($"DateTimePicker Selected {selectedpart}");
                     Invalidate();
                 }
             }
             else if (e.KeyCode >= Keys.D0 && e.KeyCode <= Keys.D9)
             {
-                keybuffer += (char)((e.KeyCode - Keys.D0) + '0');
-                if (!TryNum(keybuffer))
+                if (selectedpart >= 0)
                 {
-                    keybuffer = "";
                     keybuffer += (char)((e.KeyCode - Keys.D0) + '0');
-                    TryNum(keybuffer);
+                    if (!TryNum(keybuffer))
+                    {
+                        keybuffer = "";
+                        keybuffer += (char)((e.KeyCode - Keys.D0) + '0');
+                        TryNum(keybuffer);
+                    }
                 }
             }
         }
@@ -476,6 +482,7 @@ namespace ExtendedControls
                 calendar.FormClosed += Calendar_FormClosed;
                 calendar.Show(this);
                 selectedpart = -1;
+                //System.Diagnostics.Debug.WriteLine($"DateTimePicker Selected {selectedpart}");
                 Invalidate();
             }
         }
@@ -498,6 +505,7 @@ namespace ExtendedControls
             if (selectedpart != -1)
             {
                 selectedpart = -1;
+                //System.Diagnostics.Debug.WriteLine($"DateTimePicker Selected {selectedpart}");
                 Invalidate();
             }
         }

@@ -19,7 +19,7 @@ namespace TestExtendedControls
         {
             theme = new ThemeList();
             theme.LoadBaseThemes();
-            theme.SetThemeByName("Elite EuroCaps");
+            theme.SetThemeByName("Elite Euro Caps");
             Theme.Current.FontName = "Microsoft Sans Serif";
             Theme.Current.FontSize = 8.25f;
             Theme.Current.WindowsFrame = true;
@@ -33,6 +33,7 @@ namespace TestExtendedControls
             extDateTimePicker1.CustomFormat = "yyyy/MM/dd HH:mm:ss g";
             extDateTimePicker1.BackColor = Color.Blue;
             extDateTimePicker1.SelectedColor = Color.DarkBlue;
+            extDateTimePicker1.Focus();
         }
 
         private void extButton1_Click(object sender, EventArgs e)
