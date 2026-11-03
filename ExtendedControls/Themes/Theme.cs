@@ -1,4 +1,4 @@
-﻿/** Copyright 2016-2025 EDDiscovery development team
+﻿/** Copyright 2016-2026 EDDiscovery development team
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this
  * file except in compliance with the License. You may obtain a copy of the License at
@@ -11,13 +11,21 @@
  * governing permissions and limitations under the License.
  */
 
+#define CHARTING
+#define TOOLSTRIP
+#define BACKWARDSUPPORT
+#define FILESUPPORT
+
 using BaseUtils;
 using QuickJSON;
 using System;
 using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
+
+#if CHARTING
 using System.Windows.Forms.DataVisualization.Charting;
+#endif
 
 namespace ExtendedControls
 {
@@ -580,7 +588,9 @@ namespace ExtendedControls
         {
             this.Name = name;
             this.FontName = font;
+#if BACKWARDSUPPORT
             FillInNewOptions(false);         // Fill in any missing transparent entries from other info
+#endif
         }
 
         // Create a theme using colours. 
@@ -717,11 +727,6 @@ namespace ExtendedControls
             TextBoxBorderStyle = textboxborderstyle;
             WindowsFrame = Environment.OSVersion.Platform == PlatformID.Win32NT ? windowsframe : true;
             Opacity = opacity; FontName = fontname; FontSize = fontsize; FontStyle = fontstyle;
-
-#if DEBUG
-            int count = FillInNewOptions(false);       // will show up any missing sets debug - should be none 
-            System.Diagnostics.Debug.Assert(count == 0);
-#endif
         }
 
         // copy constructor, takes a real copy, with overrides
@@ -741,7 +746,7 @@ namespace ExtendedControls
                 this.FontStyle = fstyle.Value;  
         }
 
-        #endregion
+#endregion
 
         #region Theming
 
@@ -771,7 +776,9 @@ namespace ExtendedControls
         internal bool Apply(Control form, Font fnt, bool nowindowsborderoverride = false, bool applytoolstriprendering = true)
         {
             UpdateControls(form, fnt, 0, nowindowsborderoverride);
+#if TOOLSTRIP
             ToolStripRendererTheming(applytoolstriprendering);
+#endif
             return WindowsFrame;
         }
 
@@ -810,10 +817,12 @@ namespace ExtendedControls
                 ctrl.ForeColor = LabelColor;
                 ctrl.BackColor = Color.Transparent; // seems to need it
             }
+#if CHARTING
             else if (ctrl is Chart)    // WINFORM
             {
                 System.Diagnostics.Debug.Assert(false, "Warning - Chart not allowed");
             }
+#endif
             else if (ctrl is NumericUpDown)        // WINFORM
             {                                                                   // BACK colour does not work..
                 ctrl.ForeColor = TextBlockForeColor;
@@ -978,6 +987,7 @@ namespace ExtendedControls
             ctrl.ResumeLayout();
         }
 
+#if TOOLSTRIP
         // see the ToolStripCustomColourTable for meaning of these colours
         public void ToolStripRendererTheming(bool on)
         {
@@ -1024,11 +1034,11 @@ namespace ExtendedControls
             else
                 ToolStripManager.Renderer = null;
         }
+#endif
 
         #endregion
 
-        #region Save Load
-
+#region Save Load
         public JObject ToJSON(bool altnames = true)
         {
             var ctrl = JToken.GetMemberAttributeSettings(typeof(Theme), "AltFmt", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
@@ -1080,6 +1090,7 @@ namespace ExtendedControls
             {
                 Theme ret = (Theme)jconv;
 
+#if BACKWARDSUPPORT
                 if ( lackingthemepanelcolours ) // if reset panel colours 2 to 8
                 {
                     ThemeList tl = new ThemeList();
@@ -1101,8 +1112,8 @@ namespace ExtendedControls
 
                 if (usename!=null)
                     ret.Name = usename;
-
                 ret.FillInNewOptions(emitdebug);     // fill in and complain about any missing colours
+#endif
                 return ret;
             }
             else
@@ -1115,6 +1126,7 @@ namespace ExtendedControls
             return null;
         }
 
+#if FILESUPPORT
         // load file
         public static Theme LoadFile(string pathname, string usethisname = null, bool altnames = true, bool emitdebug = false)
         {
@@ -1136,7 +1148,8 @@ namespace ExtendedControls
             return FileHelpers.TryWriteToFile(pathname, ToJSON().ToString(true));
         }
 
-        #endregion
+#endif
+#endregion
 
         #region Helpers
 
@@ -1153,6 +1166,8 @@ namespace ExtendedControls
 
             return d;
         }
+
+#if BACKWARDSUPPORT
 
         // New options introduced in march/april 25 are marked as transparent..
         // if missing, fill them in from existing info
@@ -1228,7 +1243,7 @@ namespace ExtendedControls
             }
 
             // verify we have no transparent colours left due to missing above
-#if DEBUG            
+#if DEBUG
             var proplist = GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public);
             foreach (var p in proplist)
             {
@@ -1274,8 +1289,9 @@ namespace ExtendedControls
 
             return 0;
         }
+#endif
 
-        #endregion
+#endregion
 
         private const string DefaultFont = "Microsoft Sans Serif";
         private const float DefaultFontSize = 8.25F;
