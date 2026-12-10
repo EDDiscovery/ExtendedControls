@@ -57,19 +57,20 @@ namespace ExtendedControls
     {
         public override void DrawTab(Graphics gr, Rectangle borderrect, int index, bool selected, Color color1, Color color2, Color coloroutline, TabAlignment alignment, float angle)
         {
-            System.Diagnostics.Debug.Assert(alignment == TabAlignment.Top);
+            //System.Diagnostics.Debug.Assert(alignment == TabAlignment.Top);
 
-            int additional = 0;                             // extra depth for fill
+            bool attopbottom = alignment == TabAlignment.Top || alignment == TabAlignment.Bottom;
 
-            if (selected)
+            if (attopbottom)
             {
-                additional = 1;
-                borderrect.Height += borderrect.Y;          // this one uses any height to get it bigger
-                borderrect.Y = 0;
+                if (!selected )
+                {
+                    borderrect.Height -= 2;                     // shorter by this.
+                    borderrect.Y += 2;
+                }
             }
             else
             {
-                borderrect.Height -= 2;                     // shorter by this.
                 borderrect.Y += 2;
             }
 
@@ -77,13 +78,15 @@ namespace ExtendedControls
             int yfar = borderrect.Bottom - 1;
 
             GraphicsPath fill = new GraphicsPath();
-            fill.AddLine(borderrect.X, yfar + additional + 1, borderrect.X, borderrect.Y);
+            fill.AddLine(borderrect.X, yfar + 1, borderrect.X, borderrect.Y);
             fill.AddLine(borderrect.X, borderrect.Y, xfar, borderrect.Y);
-            fill.AddLine(xfar, borderrect.Y, xfar, yfar + additional + 1);
+            fill.AddLine(xfar, borderrect.Y, xfar, yfar + 1);
             GraphicsPath border = new GraphicsPath();
             border.AddLine(borderrect.X, yfar, borderrect.X, borderrect.Y);
             border.AddLine(borderrect.X, borderrect.Y, xfar, borderrect.Y);
             border.AddLine(xfar, borderrect.Y, xfar, yfar);
+            if (!attopbottom)
+                border.AddLine(borderrect.X, yfar, xfar, yfar);
 
             gr.SmoothingMode = SmoothingMode.Default;
             using (Brush b = new LinearGradientBrush(borderrect, color1, color2, angle))
@@ -105,15 +108,19 @@ namespace ExtendedControls
     {
         public override void DrawTab(Graphics gr, Rectangle borderrect, int index, bool selected, Color color1, Color color2, Color coloroutline , TabAlignment alignment, float angle)
         {
-            System.Diagnostics.Debug.Assert(alignment == TabAlignment.Top);
+            bool attopbottom = alignment == TabAlignment.Top || alignment == TabAlignment.Bottom;
 
-            int additional = 0;                             // extra depth for fill
-
-            if (selected)
+            if (attopbottom)
             {
-                additional = 1;
-                borderrect.Height += borderrect.Y;          // this one uses any height to get it bigger
-                borderrect.Y = 0;
+                if (!selected)
+                {
+                    borderrect.Height -= 2;                     // shorter by this.
+                    borderrect.Y += 2;
+                }
+            }
+            else
+            {
+                borderrect.Y += 2;
             }
 
             int radius = 10;
@@ -126,9 +133,11 @@ namespace ExtendedControls
             border.AddLine(xfar, yfar, xfar, yfar);
 
             GraphicsPath fill = new GraphicsPath();
-            fill.AddLine(borderrect.X + 1, yfar + 1 + additional, borderrect.X + 1, borderrect.Y);
+            fill.AddLine(borderrect.X + 1, yfar + 1 , borderrect.X + 1, borderrect.Y);
             fill.AddArc(xfar - radius * 2, borderrect.Y, radius * 2, radius * 2, 270, 90);
-            fill.AddLine(xfar, yfar + 1 + additional, xfar, yfar + 1 + additional);
+            fill.AddLine(xfar, yfar + 1, xfar, yfar + 1);
+            if (!attopbottom)
+                border.AddLine(borderrect.X, yfar, xfar, yfar);
 
             gr.SmoothingMode = SmoothingMode.Default;
 
@@ -156,13 +165,22 @@ namespace ExtendedControls
 
         public override void DrawTab(Graphics gr, Rectangle borderrect, int index, bool selected, Color color1, Color color2, Color coloroutline, TabAlignment alignment, float angle)
         {
+            bool attopbottom = alignment == TabAlignment.Top || alignment == TabAlignment.Bottom;
+
             GraphicsPath border = new GraphicsPath();
             GraphicsPath fill = new GraphicsPath();
 
             int xfar = borderrect.Right - 1;
 
-            int ybot = (alignment == TabAlignment.Bottom) ? (borderrect.Y) : (borderrect.Bottom - 1);
-            int ytop = (alignment == TabAlignment.Bottom) ? (borderrect.Bottom-1-((selected)?0:2)) : (borderrect.Y - ((selected) ? 2 : 0));
+            if ( !attopbottom) 
+            {
+                borderrect.Y += 2;
+            }
+
+            int ybot = alignment == TabAlignment.Bottom ? (borderrect.Y) : (borderrect.Bottom - 1);
+            int ytop = alignment == TabAlignment.Bottom ? (borderrect.Bottom-1-((selected)?0:2)) : alignment == TabAlignment.Top ? (borderrect.Y - ((selected) ? 2 : 0)) : borderrect.Y;
+
+            //            System.Diagnostics.Debug.WriteLine($"Tab {index} {alignment} {borderrect} ytop {ytop} ybot {ybot}");
 
             border.AddLine(borderrect.X, ybot, borderrect.X + shift, ytop);
             border.AddLine(borderrect.X + shift, ytop, xfar, ytop);
@@ -171,6 +189,8 @@ namespace ExtendedControls
             fill.AddLine(borderrect.X, ybot + 1, borderrect.X + shift, ytop);
             fill.AddLine(borderrect.X + shift, ytop, xfar, ytop);
             fill.AddLine(xfar, ytop, xfar + shift, ybot + 1);
+            if (!attopbottom)
+                border.AddLine(borderrect.X, ybot, xfar, ybot);
 
             gr.SmoothingMode = SmoothingMode.Default;
 

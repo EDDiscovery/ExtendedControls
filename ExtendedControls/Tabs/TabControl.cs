@@ -62,6 +62,8 @@ namespace ExtendedControls
 
         // Auto Invalidates attach a tab style class which determines the shape and formatting.
         public TabStyleCustom TabStyle { get { return tabstyle; } set { if (value != tabstyle) SetStyle(null, value); } }
+        public new TabAlignment Alignment { get { return base.Alignment; } set { base.Alignment = value; SetItemSize(); } }
+
 
         // change both, or either
         public void SetStyle(FlatStyle? fsstyle, TabStyleCustom tabstylep = null)
@@ -213,18 +215,24 @@ namespace ExtendedControls
             if (Parent == null || Width < 1 || Height < 1)
                 return;
 
-            Rectangle tabarea = new Rectangle(0, 0, Width, DisplayRectangle.Y - topborder);   // less 2 for border area
-
-            if (PaintTransparentColor != Color.Transparent) // if in transparent mode, ensure transparency of the top strip                                 
-                e.Graphics.DrawFilledRectangle(ClientRectangle, PaintTransparentColor);
-            else if (ThemeColorSet < 0)
+            if (PaintTransparentColor != Color.Transparent)
             {
-                using (Brush br = new SolidBrush(BackColor))
-                    e.Graphics.FillRectangle(br, tabarea);
+                e.Graphics.DrawFilledRectangle(ClientRectangle, PaintTransparentColor);     // draw entire screen
             }
             else
             {
-                e.Graphics.DrawMultiColouredRectangles(ClientRectangle, ThemeColors, TabBackgroundGradientDirection);
+                var tabarea = TabArea(); //else just draw the tab area
+
+                System.Diagnostics.Debug.WriteLine($"Client rect {ClientRectangle} DisplayRect {DisplayRectangle} Is {ItemSize} pad {Padding} ta {tabarea}");
+                if (ThemeColorSet < 0)
+                {
+                    using (Brush br = new SolidBrush(BackColor))
+                        e.Graphics.FillRectangle(br, tabarea);
+                }
+                else
+                {
+                    e.Graphics.DrawMultiColouredRectangles(tabarea, ThemeColors, TabBackgroundGradientDirection);
+                }
             }
 
             DrawBorder(e.Graphics);
@@ -258,6 +266,9 @@ namespace ExtendedControls
             if (tabrect.Area() < 1)     // defensive check
                 return;
 
+            System.Diagnostics.Debug.WriteLine($"Tab {i} {tabrect}");
+
+
             TabStyle.DrawTab(gr, tabrect, i, selected, tabc1, tabc2, taboutline, Alignment, TabGradientDirection);
 
             if (this.ImageList != null && this.TabPages[i].ImageIndex >= 0 && this.TabPages[i].ImageIndex < this.ImageList.Images.Count)
@@ -271,17 +282,21 @@ namespace ExtendedControls
 
         private void DrawBorder(Graphics gr)
         {
+            return;
             Pen outerrectangle = new Pen(TabControlBorderColor, 1.0F);    // based on 4 width border, bright colour
             Pen innerrectangle = new Pen(TabControlBorderColor2, 1.0F);     // just a touch brighter, darker colour
             Pen widefill = new Pen(TabControlBorderColor, 2.0F);
 
-            int borderheight = ClientRectangle.Height - DisplayRectangle.Y + topborder;         // area of boarder in height
-            int borderwidth = (ClientRectangle.Width - DisplayRectangle.Width) / 2;     // should be 4
+            //int borderheight = 
+
+            //  ClientRectangle.Height - DisplayRectangle.Y + topborder;         // area of boarder in height
+            //int borderwidth = (ClientRectangle.Width - DisplayRectangle.Width) / 2;     // should be 4
 
             // remember to draw a rectangle it needs to be width-1 
 
             // outer rectangle, from left to 1 pixel past the displayrectangle. 1 wide
-            var b1 = new Rectangle(0, DisplayRectangle.Y - topborder, ClientRectangle.Width - 1 - borderwidth + 2, borderheight - 1);
+            //var b1 = new Rectangle(DisplayRectangle.X, DisplayRectangle.Y - topborder, DisplayRectangle.Width - 1 - borderwidth + 2, borderheight - 1);
+            var b1 = new Rectangle(DisplayRectangle.X, DisplayRectangle.Y, DisplayRectangle.Width , DisplayRectangle.Height);
 
             //System.Diagnostics.Debug.WriteLine($"Tabcontrol {borderheight} {borderwidth} {b1}");
 
@@ -306,6 +321,33 @@ namespace ExtendedControls
 
         #region Reactors to events
 
+        private Rectangle TabArea()
+        {
+            if (Alignment == TabAlignment.Top)
+                return new Rectangle(0, 0, ClientRectangle.Width, DisplayRectangle.Y);
+            else if (Alignment == TabAlignment.Bottom)
+                return new Rectangle(0,DisplayRectangle.Bottom, ClientRectangle.Width, ClientRectangle.Height - DisplayRectangle.Bottom);
+            else if (Alignment == TabAlignment.Left)
+                return new Rectangle(0, 0, DisplayRectangle.X, ClientRectangle.Height);
+            else
+                return new Rectangle(DisplayRectangle.Right, 0, ClientRectangle.Width-DisplayRectangle.Right, ClientRectangle.Height);
+        }
+
+        // if not fixed, recreate the handle with the font setting item size
+        private void SetItemSize()
+        {
+            if (SizeMode != TabSizeMode.Fixed)
+            {
+                SizeF sf = BitMapHelpers.MeasureStringInBitmap("akakAKAKAKyyyyxzzzyyjj0192892", this.Font);
+                // set the height only, width is auto calculated but takes into account Padding.X. Padding.Y in system mode appears to be height at top
+                var size = new Size(1, ((int)sf.Height) + Padding.Y * 2);       
+                ItemSize = size;
+                //System.Diagnostics.Debug.WriteLine($"TabControl set tab size {size}");
+
+                RecreateHandle();           // only sure way of making the font change work with tab sizing, as all other methods end up calling this
+            }
+        }
+
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
@@ -316,15 +358,7 @@ namespace ExtendedControls
             if (FlatStyle != FlatStyle.System)
                 SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.ResizeRedraw, false);      // go back to system
 
-            if (SizeMode != TabSizeMode.Fixed)
-            {
-                SizeF sf = BitMapHelpers.MeasureStringInBitmap("akakAKAKAKyyyyxzzzyyjj0192892", this.Font);
-                var size = new Size(100, ((int)sf.Height) + Padding.Y*2);       // set the height only, width is auto calculated. Padding.Y in system mode appears to be height at top
-                ItemSize = size;
-                //System.Diagnostics.Debug.WriteLine($"TabControl set tab size {size}");
-
-                RecreateHandle();           // only sure way of making the font change work with tab sizing, as all other methods end up calling this
-            }
+            SetItemSize();
 
             if (FlatStyle != FlatStyle.System)
                 SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.ResizeRedraw, true);
@@ -389,7 +423,15 @@ namespace ExtendedControls
         private int mouseover = -1;                                 // where the mouse if hovering
         private int lasttabclickedinside = -1;                              // LastTabClicked is persistent.. this is wiped by leaving the control
         private Color transparency = Color.Transparent;
-        const int topborder = 2;
+
+        private const int TabControlPadding = 4;            // appears 4 around the perimeter
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.ResumeLayout(false);
+
+        }
+        //const int topborder = 2;
 
         #endregion
 
