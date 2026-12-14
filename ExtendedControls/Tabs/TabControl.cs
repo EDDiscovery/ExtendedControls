@@ -14,6 +14,7 @@
 
 using BaseUtils;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -64,6 +65,8 @@ namespace ExtendedControls
         public TabStyleCustom TabStyle { get { return tabstyle; } set { if (value != tabstyle) SetStyle(null, value); } }
         public new TabAlignment Alignment { get { return base.Alignment; } set { base.Alignment = value; SetItemSize(); } }
 
+        // same as TabPages except in in Left/Right mode. In this case its the real list.
+        public List<TabPage> inttablist { get; set; } = new List<TabPage>();
 
         // change both, or either
         public void SetStyle(FlatStyle? fsstyle, TabStyleCustom tabstylep = null)
@@ -92,7 +95,6 @@ namespace ExtendedControls
         // Tab clicked.. reports last tab clicked
         public int LastTabClicked { get; private set; } = -1;
         public void ClearLastTab() { LastTabClicked = -1; }
-
 
         public bool TranslateDoChildren => true;
 
@@ -160,8 +162,8 @@ namespace ExtendedControls
         protected override void OnMouseDown(MouseEventArgs e)
         {
             LastTabClicked = lasttabclickedinside = TabAt(e.Location);
-            base.OnMouseDown(e);
             //System.Diagnostics.Debug.WriteLine($"Tab Clicked on {LastTabClicked}");
+            base.OnMouseDown(e);
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -174,13 +176,26 @@ namespace ExtendedControls
 
             //System.Diagnostics.Debug.WriteLine($"Tab Mouse Move {currentmouseover} to {mouseover}");
 
-            if (e.Button == MouseButtons.Left && lasttabclickedinside != -1 && AllowDragReorder)
+            // ok for lasttabclickedinside and not arrow/down
+            if (e.Button == MouseButtons.Left && lasttabclickedinside != -1 && AllowDragReorder &&
+                TabPages[lasttabclickedinside] != uparrow && TabPages[lasttabclickedinside] != downarrow)
             {
-                if (lasttabclickedinside != mouseover && mouseover != -1)
+                // ok for mouse over and not up/down
+
+                if (lasttabclickedinside != mouseover && mouseover != -1 &&
+                            TabPages[mouseover] != uparrow && TabPages[mouseover] != downarrow)
                 {
-                    TabPage r = TabPages[lasttabclickedinside];
-                    TabPages[lasttabclickedinside] = TabPages[mouseover];
-                    TabPages[mouseover] = r;
+                    TabPage t1 = TabPages[lasttabclickedinside];
+                    TabPage t2 = TabPages[mouseover];
+
+                    TabPages[lasttabclickedinside] = t2;        // swap
+                    TabPages[mouseover] = t1;
+
+                    int ir = inttablist.IndexOf(t1);              // swap real list
+                    int ir2 = inttablist.IndexOf(t2);
+                    inttablist[ir] = t2;
+                    inttablist[ir2] = t1;
+
                     lasttabclickedinside = LastTabClicked = mouseover;
                     SelectedIndex = mouseover;
                 }
@@ -205,7 +220,208 @@ namespace ExtendedControls
             }
         }
 
+
         #endregion
+
+        #region Side tab system
+
+        protected override void OnControlAdded(ControlEventArgs e)
+        {
+            base.OnControlAdded(e);
+
+            if (SelectedTab != null && realselected == null)        // at start up, adding a first tab selected the tab
+                realselected = SelectedTab;
+
+            if (!preventdoubleaddremove)
+            {
+                inttablist.Add((TabPage)e.Control);                   // keep a list of controls
+                //SideTabSetup();
+                System.Diagnostics.Debug.WriteLine($"Added {e.Control.Name} {e.Control.Text}");
+            }
+        }
+        protected override void OnControlRemoved(ControlEventArgs e)
+        {
+            base.OnControlRemoved(e);
+
+            if (!preventdoubleaddremove)
+            {
+                inttablist.Remove((TabPage)e.Control);
+                System.Diagnostics.Debug.WriteLine($"Removed {e.Control.Name} {e.Control.Text}");
+            }
+        }
+
+        protected override void OnSelectedIndexChanged(EventArgs e)
+        {
+            base.OnSelectedIndexChanged(e);
+
+            if (preventdoubleaddremove)
+                return;
+
+            System.Diagnostics.Debug.WriteLine($"Selected index {SelectedIndex}");
+            if (SelectedTab == uparrow)
+            {
+                if (realpointer > 0)
+                {
+                    realpointer--;
+                    if (realpointer == 1)
+                        realpointer = 0;
+                    SideTabSetup();
+                }
+
+            }
+            else if (SelectedTab == downarrow)
+            {
+                int totaltabs = ClientRectangle.Height / ItemSize.Width;
+                int tabavailable = totaltabs - 1;       // 1 less for up..
+
+                if (realpointer < inttablist.Count - tabavailable)
+                {
+                    if (realpointer == 0)
+                        realpointer = 2;
+                    else
+                        realpointer++;
+                    SideTabSetup();
+                }
+            }
+            else
+            {
+                realselected = SelectedTab;
+                SideTabSetup();
+            }
+        }
+
+
+
+        public void SideTabSetup()
+        {
+            System.Diagnostics.Debug.Assert(preventdoubleaddremove == false);
+
+            if ((Alignment == TabAlignment.Left || Alignment == TabAlignment.Right))
+            {
+                //for (int i = 0; i < Controls.Count; i++)
+                //{
+                //    if (TabPages[i] != Controls[i])
+                //    {
+
+                //    }
+                //}
+
+                // Removing a tab causes an auto selection, so we need to know what the current situation is right now
+
+                int dir = SelectedTab == uparrow ? -1 : SelectedTab == downarrow ? 1 : 0;       // determine if we pressed an up/down
+
+                TabPage selected = realselected;        // the real selected tab
+
+                preventdoubleaddremove = true;  // prevent up/down and add/remove affecting the real list
+
+                int totaltabs = ClientRectangle.Height / ItemSize.Width;
+                int totalrealslotsavailable;
+                bool hasupbutton, hasdownbutton;
+
+                while (true)
+                {
+                    totalrealslotsavailable = totaltabs;
+
+                    hasupbutton = realpointer > 0;
+                    if (hasupbutton)
+                        totalrealslotsavailable--;
+
+                    hasdownbutton = realpointer + totalrealslotsavailable < inttablist.Count;
+                    if (hasdownbutton)
+                        totalrealslotsavailable--;
+
+                    if (realpointer > 0 && realpointer + totalrealslotsavailable > inttablist.Count)
+                        realpointer--;
+                    else
+                        break;
+                }
+
+                System.Diagnostics.Debug.WriteLine($"\r\nSideTab Entry `{selected?.Name}` dir {dir} realpointer {realpointer} up {hasupbutton} dn {hasdownbutton} realslots {totalrealslotsavailable}");
+
+                // first make sure entry 0 is an up button if required, or remove it if not Version 5002..
+
+                int realstart = 0;
+
+                if (hasupbutton)
+                {
+                    if (TabPages[0] != uparrow)       
+                    {
+                        TabPages.Insert(0,uparrow);
+                        Refresh();
+                    }
+                    realstart++;
+                }
+                else
+                {
+                    if (TabPages.Contains(uparrow))         // at zero, no need for uparrow
+                    {
+                        TabPages.Remove(uparrow);
+                        Refresh();
+                    }
+                }
+
+                bool needdownbutton = hasdownbutton && TabPages[TabPages.Count - 1] != downarrow;
+                if (needdownbutton)
+                {
+                    TabPages.Add(downarrow);
+                    Refresh();
+                }
+
+                int realtabs = Math.Min(totalrealslotsavailable, inttablist.Count);
+                int totaladj = (hasupbutton ? 1 : 0) + (hasdownbutton ? 1 : 0) + realtabs;
+
+                // this is the amount of buttons needed. Down only counts if its there, else we lose 1 slot for the down to be added
+
+                while (TabPages.Count > totaladj)           // remove any excess, may be shorter of course
+                {
+                    TabPages.Remove(TabPages[TabPages.Count - (hasdownbutton ? 2 : 1)]);
+                    Refresh();
+                }
+
+                while (TabPages.Count < totaladj)           // add any extras
+                {
+                    TabPages.Insert(TabPages.Count-(hasdownbutton?2:1), new TabPage());
+                    Refresh();
+                }
+
+                // see what tabpages[realstart] is and add/delete until true
+
+
+                // make sure tab pages are set to the real tabs, and if we do not have enough add more
+                for ( int i = 0; i < realtabs; i++ )
+                {
+                    if (TabPages[realstart + i] != inttablist[realpointer + i])
+                    {
+//                        Control out of sync because duplicate controls are in the list
+
+
+                        System.Diagnostics.Debug.WriteLine($"Tab {i} replace {TabPages[realstart + i].Name} with {inttablist[realpointer + i].Name}");
+                        TabPages.RemoveAt(realstart + i);
+                        Refresh();
+                        TabPages.Insert(realstart + i, inttablist[realpointer + i]);
+                        Refresh();
+                    }
+                }
+
+
+                if (SelectedTab != selected)            // the one we want is not selected
+                {
+                    if (TabPages.Contains(selected))    // if its still there, select it
+                        SelectedTab = selected;
+                    else if (dir == 1)
+                        SelectedTab = TabPages[1];      // if we pressed down, select the top one
+                    else
+                        SelectedTab = TabPages[TabPages.Count - 2];   // else select the bottom one
+                }
+
+
+             //   System.Diagnostics.Debug.WriteLine($"Selected tab {SelectedTab.Name}");
+
+                preventdoubleaddremove = false;
+            }
+        }
+
+#endregion
 
         #region CustomPainting
 
@@ -223,7 +439,7 @@ namespace ExtendedControls
             {
                 var tabarea = TabArea(); //else just draw the tab area
 
-                System.Diagnostics.Debug.WriteLine($"Client rect {ClientRectangle} DisplayRect {DisplayRectangle} Is {ItemSize} pad {Padding} ta {tabarea}");
+                //   System.Diagnostics.Debug.WriteLine($"Client rect {ClientRectangle} DisplayRect {DisplayRectangle} Is {ItemSize} pad {Padding} ta {tabarea}");
                 if (ThemeColorSet < 0)
                 {
                     using (Brush br = new SolidBrush(BackColor))
@@ -234,8 +450,6 @@ namespace ExtendedControls
                     e.Graphics.DrawMultiColouredRectangles(tabarea, ThemeColors, TabBackgroundGradientDirection);
                 }
             }
-
-            DrawBorder(e.Graphics);
 
             if (TabCount > 0)
             {
@@ -249,56 +463,82 @@ namespace ExtendedControls
                 if (SelectedIndex >= 0 && SelectedIndex < TabCount)      // and if its selected, we did not draw it     -- seen it above TabCount.. protect
                     DrawTab(SelectedIndex, e.Graphics, true, false);     // we paint the selected one last, in case it overwrites the other ones.
             }
+
+            DrawBorder(e.Graphics);
         }
 
         private void DrawTab(int i, Graphics gr, bool selected, bool mouseover)
         {
-            if (TabStyle == null)
-                throw new ArgumentNullException("Custom style not attached");
+            Rectangle tabrect = GetTabRect(i);
 
-            Color tabc1 = Enabled ? (selected ? TabSelectedColor : mouseover ? TabMouseOverColor : TabNotSelectedColor) : TabNotSelectedColor.Multiply(TabDisabledScaling);
-            Color tabc2 = Enabled ? (selected ? TabSelectedColor2 : mouseover ? TabMouseOverColor2 : TabNotSelectedColor2) : TabNotSelectedColor.Multiply(TabDisabledScaling);
-            Color taboutline = (selected) ? TabControlBorderColor : TabNotSelectedBorderColor;
+            if (Alignment == TabAlignment.Left)
+            {
+                tabrect.Width -= 3;
+            }
+            else if (Alignment == TabAlignment.Right)
+            {
+                tabrect.X += 3;
+                tabrect.Width -= 3;
+            }
 
-            Image tabimage = null;
-
-            Rectangle tabrect = GetTabRect(i);      
             if (tabrect.Area() < 1)     // defensive check
                 return;
 
-            System.Diagnostics.Debug.WriteLine($"Tab {i} {tabrect}");
-
-
-            TabStyle.DrawTab(gr, tabrect, i, selected, tabc1, tabc2, taboutline, Alignment, TabGradientDirection);
-
-            if (this.ImageList != null && this.TabPages[i].ImageIndex >= 0 && this.TabPages[i].ImageIndex < this.ImageList.Images.Count)
-                tabimage = this.ImageList.Images[this.TabPages[i].ImageIndex];
-
             Color tabtextc = (Enabled) ? ((selected) ? TextSelectedColor : TextNotSelectedColor) : TextNotSelectedColor.Multiply(TabDisabledScaling);
-            TabStyle.DrawText(gr, tabrect, i, selected, tabtextc, this.TabPages[i].Text, Font, tabimage);
 
-            gr.SmoothingMode = SmoothingMode.Default;
+            if (TabPages[i] == uparrow || TabPages[i] == downarrow)
+            {
+                int dir = TabPages[i] == uparrow ? 1 : -1;
+                Point pos1 = new Point(tabrect.XCenter(), tabrect.YCenter() - tabrect.Height / 4 * dir);
+                Point pos2 = new Point(tabrect.XCenter() - tabrect.Width / 4, tabrect.YCenter() + tabrect.Height / 4 * dir);
+                Point pos3 = new Point(tabrect.XCenter() + tabrect.Width / 4, tabrect.YCenter() + tabrect.Height / 4 * dir);
+
+                using (Brush b = new SolidBrush(tabtextc))
+                    gr.FillPolygon(b, new Point[] { pos1, pos2, pos3 });
+            }
+            else
+            {
+
+                if (TabStyle == null)
+                    throw new ArgumentNullException("Custom style not attached");
+
+                Color tabc1 = Enabled ? (selected ? TabSelectedColor : mouseover ? TabMouseOverColor : TabNotSelectedColor) : TabNotSelectedColor.Multiply(TabDisabledScaling);
+                Color tabc2 = Enabled ? (selected ? TabSelectedColor2 : mouseover ? TabMouseOverColor2 : TabNotSelectedColor2) : TabNotSelectedColor.Multiply(TabDisabledScaling);
+                Color taboutline = (selected) ? TabControlBorderColor : TabNotSelectedBorderColor;
+
+                Image tabimage = null;
+
+                //    System.Diagnostics.Debug.WriteLine($"Tab {i} {tabrect}");
+
+                TabStyle.DrawTab(gr, tabrect, i, selected, tabc1, tabc2, taboutline, Alignment, TabGradientDirection);
+
+                if (this.ImageList != null && this.TabPages[i].ImageIndex >= 0 && this.TabPages[i].ImageIndex < this.ImageList.Images.Count)
+                    tabimage = this.ImageList.Images[this.TabPages[i].ImageIndex];
+
+                TabStyle.DrawText(gr, tabrect, i, selected, tabtextc, this.TabPages[i].Text, Font, tabimage);
+
+                gr.SmoothingMode = SmoothingMode.Default;
+            }
         }
+
 
         private void DrawBorder(Graphics gr)
         {
-            return;
             Pen outerrectangle = new Pen(TabControlBorderColor, 1.0F);    // based on 4 width border, bright colour
             Pen innerrectangle = new Pen(TabControlBorderColor2, 1.0F);     // just a touch brighter, darker colour
             Pen widefill = new Pen(TabControlBorderColor, 2.0F);
 
-            //int borderheight = 
+            // for a top alignment tab
+            // its 2 spare
+            // 20 tab
+            // 20 tab
+            // 2 spare
+            // display rectangle
+            // 4 spare
+            // width display rectangle leaves 4 on each side
 
-            //  ClientRectangle.Height - DisplayRectangle.Y + topborder;         // area of boarder in height
-            //int borderwidth = (ClientRectangle.Width - DisplayRectangle.Width) / 2;     // should be 4
-
-            // remember to draw a rectangle it needs to be width-1 
-
-            // outer rectangle, from left to 1 pixel past the displayrectangle. 1 wide
-            //var b1 = new Rectangle(DisplayRectangle.X, DisplayRectangle.Y - topborder, DisplayRectangle.Width - 1 - borderwidth + 2, borderheight - 1);
-            var b1 = new Rectangle(DisplayRectangle.X, DisplayRectangle.Y, DisplayRectangle.Width , DisplayRectangle.Height);
-
-            //System.Diagnostics.Debug.WriteLine($"Tabcontrol {borderheight} {borderwidth} {b1}");
+            //var b1 = new Rectangle(DisplayRectangle.X-(Alignment == TabAlignment.Left ? 2 :4), DisplayRectangle.Y-2, DisplayRectangle.Width + 4, DisplayRectangle.Height+3);
+            var b1 = new Rectangle(DisplayRectangle.X-4, DisplayRectangle.Y-2, DisplayRectangle.Width + 4, DisplayRectangle.Height+3);
 
             gr.DrawRectangle(outerrectangle, b1);
 
@@ -423,34 +663,15 @@ namespace ExtendedControls
         private int mouseover = -1;                                 // where the mouse if hovering
         private int lasttabclickedinside = -1;                              // LastTabClicked is persistent.. this is wiped by leaving the control
         private Color transparency = Color.Transparent;
+        int realpointer = 0;
 
-        private const int TabControlPadding = 4;            // appears 4 around the perimeter
-        private void InitializeComponent()
-        {
-            this.SuspendLayout();
-            this.ResumeLayout(false);
+        TabPage uparrow = new TabPage() { Text = "Up", Name = "Up" };
+        TabPage downarrow = new TabPage() { Text = "Down", Name = "Down" };
+        TabPage realselected = null;
 
-        }
-        //const int topborder = 2;
+        bool preventdoubleaddremove = false;
 
         #endregion
-
-#if false
-//  not needed I think
-        private IntPtr SendMessage(int msg, IntPtr wparam, IntPtr lparam)
-        {
-            Message message = Message.Create(this.Handle, msg, wparam, lparam);
-            this.WndProc(ref message);
-            return message.Result;
-        }
-
-
-        // kept code but not used as of aug 25
-        public int MinimumTabWidth { set { SendMessage(0x1300 + 49, IntPtr.Zero, (IntPtr)value); } }
-        public void SetPadding(int x,int y) { SendMessage(0x1300 + 43, IntPtr.Zero, (IntPtr)((y<<16) | (x & 0xffff))); }
-
-#endif
-
     }
 }
 

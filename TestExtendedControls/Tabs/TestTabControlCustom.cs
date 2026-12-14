@@ -34,11 +34,15 @@ namespace TestExtendedControls
             tabControl1.Padding = new Point(8,4);           // tab padding
             tabControl1.TabStyle = new TabStyleSquare();
 
+            tabControl1.SizeMode = TabSizeMode.Fixed;
+            tabControl1.Alignment = TabAlignment.Left;
+            tabControl1.ItemSize = new Size(32, 100);
+
             tabControl2.TabStyle = new TabStyleSquare();
             tabControl2.ThemeColorSet = 0;
             tabControl2.Visible = false;
 
-            while (tabpageno < 6)
+            while (tabpageno <14)
             {
                 tabControl1.TabPages.Add(MakeTabPage(tabpageno));
                 tabControl2.TabPages.Add(MakeTabPage(tabpageno));
@@ -51,10 +55,11 @@ namespace TestExtendedControls
         TabPage MakeTabPage(int tabpageno)
         {
             TabPage p = new TabPage();
-            Label l = new Label() { Location = new Point(3, 3), Text = $"Tab Page {tabpageno}", AutoSize = true };
+            Label l = new Label() { Location = new Point(3, 3), Text = $"Tab Page {tabpageno}", AutoSize = true, Name = tabpageno.ToString() };
             p.Controls.Add(l);
             Theme.Current.ApplyStd(p);
             p.Text = $"Tab page {tabpageno}";
+            p.Name = p.Text;
             return p;
         }
         private void extButtonT12_Click(object sender, EventArgs e)
@@ -152,7 +157,7 @@ namespace TestExtendedControls
 
         private void extButtonRemoveTab_Click(object sender, EventArgs e)
         {
-            tabControl1.TabPages.RemoveAt(0);
+            tabControl1.TabPages.Remove(tabControl1.inttablist[0]);
         }
 
         private void extButtonPosition_Click(object sender, EventArgs e)
@@ -179,6 +184,11 @@ namespace TestExtendedControls
                 tabControl1.SizeMode = TabSizeMode.Normal;
                 tabControl1.Alignment = TabAlignment.Top;
             }
+        }
+
+        private void extButtonTest_Click(object sender, EventArgs e)
+        {
+            tabControl1.SideTabSetup();
         }
     }
 }

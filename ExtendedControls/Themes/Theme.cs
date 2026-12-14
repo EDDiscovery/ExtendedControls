@@ -754,7 +754,7 @@ namespace ExtendedControls
         {
             //System.Diagnostics.Debug.WriteLine($"Themer apply standard {ctrl.Name} {ctrl.GetType().Name} Font {GetFont}");
             var ret = Apply(ctrl, GetFont, nowindowsborderoverride);
-            System.Diagnostics.Debug.WriteLine($"Finish standard themeing to {ctrl.Name}");
+            //System.Diagnostics.Debug.WriteLine($"Finish standard themeing to {ctrl.Name}");
             return ret;
         }
 
