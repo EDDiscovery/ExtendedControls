@@ -123,7 +123,7 @@ namespace ExtendedControls
         protected override void OnMouseDown(MouseEventArgs e)
         {
             LastTabClicked = TabAt(e.Location);                         // record the peristent LastTabClicked 
-            System.Diagnostics.Debug.WriteLine($"Tab Clicked on {LastTabClicked}");
+            //System.Diagnostics.Debug.WriteLine($"Tab Clicked on {LastTabClicked}");
             base.OnMouseDown(e);
         }
 
@@ -147,14 +147,14 @@ namespace ExtendedControls
         {
             if (tabreorderfirstclickedtab != -1)
             {
-                System.Diagnostics.Debug.WriteLine($"Tab Up {LastTabClicked} {tabreorderfirstclickedtab}");
+                //System.Diagnostics.Debug.WriteLine($"Tab Up {LastTabClicked} {tabreorderfirstclickedtab}");
                 Cursor = Cursors.Default;
                 tabreorderfirstclickedtab = -1;
             }
 
             if (leftrightresize >= 0)
             {
-                System.Diagnostics.Debug.WriteLine($"left/right resize {LastTabClicked} {tabreorderfirstclickedtab}");
+                //System.Diagnostics.Debug.WriteLine($"left/right resize {LastTabClicked} {tabreorderfirstclickedtab}");
                 Cursor = Cursors.Default;
                 leftrightresize = -1;
             }
@@ -218,7 +218,7 @@ namespace ExtendedControls
                 {
                     if (e.Button == MouseButtons.Left)
                     {
-                        int delta = e.X - leftrightresize;
+                        int delta = intalignment == TabAlignment.Left ? e.X - leftrightresize : leftrightresize - e.X;
                         //System.Diagnostics.Debug.WriteLine($"Move sizer {e.X} from {leftrightresize} {delta}");
                         SideTabSize= ItemSize = new Size(ItemSize.Width, Math.Max(64, itemsizewidth + delta));
                     }
@@ -243,7 +243,7 @@ namespace ExtendedControls
             if (!preventdoubleaddremove)
             {
                 TabList.Add((TabPage)e.Control);                   // keep a list of controls
-                System.Diagnostics.Debug.WriteLine($"Added {e.Control.Name} {e.Control.Text}");
+              // System.Diagnostics.Debug.WriteLine($"Added {e.Control.Name} {e.Control.Text}");
                 if (isOperationalAlignmentLeftRight)
                     SideTabReorder();
             }
@@ -256,7 +256,7 @@ namespace ExtendedControls
             if (!preventdoubleaddremove)
             {
                 TabList.Remove((TabPage)e.Control);
-                System.Diagnostics.Debug.WriteLine($"Removed {e.Control.Name} {e.Control.Text}");
+               // System.Diagnostics.Debug.WriteLine($"Removed {e.Control.Name} {e.Control.Text}");
                 if (isOperationalAlignmentLeftRight)
                     SideTabReorder();
             }
@@ -673,6 +673,7 @@ namespace ExtendedControls
         {
             if (fsstyle != flatstyle)                   // if a change
             {
+                SuspendLayout();
                 flatstyle = fsstyle;
 
                 if (flatstyle == FlatStyle.System)      
@@ -693,6 +694,7 @@ namespace ExtendedControls
                         SetAlignment(intalignment);
                 }
 
+                ResumeLayout();
                 Invalidate();
             }
         }
@@ -704,6 +706,7 @@ namespace ExtendedControls
 
             if (flatstyle != FlatStyle.System)          // if in system we are in top, forced above by SetFlatStyle, no change needed
             {
+                SuspendLayout();
                 base.Alignment = intalignment;             // otherwise set control alignment
 
                 if (intalignment == TabAlignment.Left || intalignment == TabAlignment.Right)
@@ -720,6 +723,7 @@ namespace ExtendedControls
                     SetItemSizeForTopBottom();
                 }
 
+                ResumeLayout();
                 Invalidate();
             }
         }

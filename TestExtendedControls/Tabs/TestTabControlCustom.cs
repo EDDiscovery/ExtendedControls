@@ -20,7 +20,7 @@ namespace TestExtendedControls
         {
             themelist = new ThemeList();
             themelist.LoadBaseThemes();
-            themelist.SetThemeByName("Elite Verdana Small Gradiant Skinny Scroll");
+            themelist.SetThemeByName("Elite Verdana Small Gradiant Skinny Scroll Buttons");
             //themelist.SetThemeByName("Windows Default");
             Theme.Current.WindowsFrame = true;
 
@@ -28,16 +28,16 @@ namespace TestExtendedControls
             tabControl1.AllowDragReorder = true;
             tabControl1.ThemeColorSet = 0;
 
-            Theme.Current.ButtonStyle = Theme.ButtonstyleSystem;
+//            Theme.Current.ButtonStyle = Theme.ButtonstyleSystem;
             Theme.Current.ApplyStd(this);
 
             tabControl1.ThemeColorSet = 0;
             tabControl1.Padding = new Point(8,4);           // tab padding
-            tabControl1.TabStyle = TabStyleCustom.Create("RoundedEdge");
+            //tabControl1.TabStyle = TabStyleCustom.Create("RoundedEdge");
             tabControl1.TabStyle = TabStyleCustom.Create("Angled");
             //tabControl1.TabStyle = new TabStyleAngled();
             tabControl1.SideTabSize = new Size(32, 100);
-            tabControl1.Alignment = TabAlignment.Left;
+            tabControl1.Alignment = TabAlignment.Right;
            
 
             tabControl2.TabStyle = new TabStyleSquare();
