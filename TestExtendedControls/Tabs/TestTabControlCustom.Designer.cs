@@ -39,6 +39,7 @@
             this.buttonTabStyle = new ExtendedControls.ExtButton();
             this.extButtonPosition = new ExtendedControls.ExtButton();
             this.buttonFlatStyle = new ExtendedControls.ExtButton();
+            this.extButtonTest = new ExtendedControls.ExtButton();
             this.extButtonFormFont = new ExtendedControls.ExtButton();
             this.buttonTC2Font = new ExtendedControls.ExtButton();
             this.extButtonRemoveTab = new ExtendedControls.ExtButton();
@@ -46,7 +47,6 @@
             this.buttonTCFont = new ExtendedControls.ExtButton();
             this.tabControl2 = new ExtendedControls.ExtTabControl();
             this.tabControl1 = new ExtendedControls.ExtTabControl();
-            this.extButtonTest = new ExtendedControls.ExtButton();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -192,6 +192,21 @@
             this.buttonFlatStyle.UseVisualStyleBackColor = true;
             this.buttonFlatStyle.Click += new System.EventHandler(this.buttonFlatStyle_Click);
             // 
+            // extButtonTest
+            // 
+            this.extButtonTest.BackColor2 = System.Drawing.Color.Red;
+            this.extButtonTest.ButtonDisabledScaling = 0.5F;
+            this.extButtonTest.GradientDirection = 90F;
+            this.extButtonTest.Location = new System.Drawing.Point(764, 27);
+            this.extButtonTest.MouseOverScaling = 1.3F;
+            this.extButtonTest.MouseSelectedScaling = 1.3F;
+            this.extButtonTest.Name = "extButtonTest";
+            this.extButtonTest.Size = new System.Drawing.Size(75, 23);
+            this.extButtonTest.TabIndex = 22;
+            this.extButtonTest.Text = "Test ";
+            this.extButtonTest.UseVisualStyleBackColor = true;
+            this.extButtonTest.Click += new System.EventHandler(this.extButtonTest_Click);
+            // 
             // extButtonFormFont
             // 
             this.extButtonFormFont.BackColor2 = System.Drawing.Color.Red;
@@ -271,12 +286,13 @@
             // 
             this.tabControl2.AllowDragReorder = false;
             this.tabControl2.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this.tabControl2.ItemSize = new System.Drawing.Size(1, 21);
-            this.tabControl2.Location = new System.Drawing.Point(549, 100);
+            this.tabControl2.ItemSize = new System.Drawing.Size(1, 19);
+            this.tabControl2.Location = new System.Drawing.Point(531, 100);
             this.tabControl2.Multiline = true;
             this.tabControl2.Name = "tabControl2";
             this.tabControl2.PaintTransparentColor = System.Drawing.Color.Transparent;
             this.tabControl2.SelectedIndex = 0;
+            this.tabControl2.SideTabSize = new System.Drawing.Size(20, 100);
             this.tabControl2.Size = new System.Drawing.Size(384, 400);
             this.tabControl2.TabBackgroundGradientDirection = 0F;
             this.tabControl2.TabControlBorderColor = System.Drawing.Color.LightGray;
@@ -304,13 +320,17 @@
             // tabControl1
             // 
             this.tabControl1.AllowDragReorder = false;
+            this.tabControl1.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.tabControl1.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this.tabControl1.ItemSize = new System.Drawing.Size(1, 21);
+            this.tabControl1.ItemSize = new System.Drawing.Size(1, 19);
             this.tabControl1.Location = new System.Drawing.Point(27, 100);
             this.tabControl1.Multiline = true;
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.PaintTransparentColor = System.Drawing.Color.Transparent;
             this.tabControl1.SelectedIndex = 0;
+            this.tabControl1.SideTabSize = new System.Drawing.Size(20, 100);
             this.tabControl1.Size = new System.Drawing.Size(410, 400);
             this.tabControl1.TabBackgroundGradientDirection = 0F;
             this.tabControl1.TabControlBorderColor = System.Drawing.Color.LightGray;
@@ -334,21 +354,6 @@
         System.Drawing.SystemColors.Control,
         System.Drawing.SystemColors.Control};
             this.tabControl1.ThemeColorSet = -1;
-            // 
-            // extButtonTest
-            // 
-            this.extButtonTest.BackColor2 = System.Drawing.Color.Red;
-            this.extButtonTest.ButtonDisabledScaling = 0.5F;
-            this.extButtonTest.GradientDirection = 90F;
-            this.extButtonTest.Location = new System.Drawing.Point(764, 27);
-            this.extButtonTest.MouseOverScaling = 1.3F;
-            this.extButtonTest.MouseSelectedScaling = 1.3F;
-            this.extButtonTest.Name = "extButtonTest";
-            this.extButtonTest.Size = new System.Drawing.Size(75, 23);
-            this.extButtonTest.TabIndex = 22;
-            this.extButtonTest.Text = "Test ";
-            this.extButtonTest.UseVisualStyleBackColor = true;
-            this.extButtonTest.Click += new System.EventHandler(this.extButtonTest_Click);
             // 
             // TestTabControlCustom
             // 

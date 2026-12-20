@@ -28,15 +28,17 @@ namespace TestExtendedControls
             tabControl1.AllowDragReorder = true;
             tabControl1.ThemeColorSet = 0;
 
+            Theme.Current.ButtonStyle = Theme.ButtonstyleSystem;
             Theme.Current.ApplyStd(this);
 
             tabControl1.ThemeColorSet = 0;
             tabControl1.Padding = new Point(8,4);           // tab padding
-            tabControl1.TabStyle = new TabStyleSquare();
-
-            tabControl1.SizeMode = TabSizeMode.Fixed;
+            tabControl1.TabStyle = TabStyleCustom.Create("RoundedEdge");
+            tabControl1.TabStyle = TabStyleCustom.Create("Angled");
+            //tabControl1.TabStyle = new TabStyleAngled();
+            tabControl1.SideTabSize = new Size(32, 100);
             tabControl1.Alignment = TabAlignment.Left;
-            tabControl1.ItemSize = new Size(32, 100);
+           
 
             tabControl2.TabStyle = new TabStyleSquare();
             tabControl2.ThemeColorSet = 0;
@@ -45,7 +47,7 @@ namespace TestExtendedControls
             while (tabpageno <14)
             {
                 tabControl1.TabPages.Add(MakeTabPage(tabpageno));
-                tabControl2.TabPages.Add(MakeTabPage(tabpageno));
+            //    tabControl2.TabPages.Add(MakeTabPage(tabpageno));
                 tabpageno++;
             }
 
@@ -55,10 +57,10 @@ namespace TestExtendedControls
         TabPage MakeTabPage(int tabpageno)
         {
             TabPage p = new TabPage();
-            Label l = new Label() { Location = new Point(3, 3), Text = $"Tab Page {tabpageno}", AutoSize = true, Name = tabpageno.ToString() };
+            Label l = new Label() { Location = new Point(3, 3), Text = $"Tab Page {tabpageno+1}", AutoSize = true, Name = (tabpageno+1).ToString() };
             p.Controls.Add(l);
             Theme.Current.ApplyStd(p);
-            p.Text = $"Tab page {tabpageno}";
+            p.Text = $"Tab page {tabpageno+1}";
             p.Name = p.Text;
             return p;
         }
@@ -157,38 +159,32 @@ namespace TestExtendedControls
 
         private void extButtonRemoveTab_Click(object sender, EventArgs e)
         {
-            tabControl1.TabPages.Remove(tabControl1.inttablist[0]);
+            tabControl1.TabPages.Remove(tabControl1.TabList[0]);
         }
 
         private void extButtonPosition_Click(object sender, EventArgs e)
         {
             if (tabControl1.Alignment == TabAlignment.Top)
             {
-                tabControl1.SizeMode = TabSizeMode.Normal;
                 tabControl1.Alignment = TabAlignment.Bottom;
             }
             else if (tabControl1.Alignment == TabAlignment.Bottom)
             {
-                tabControl1.SizeMode = TabSizeMode.Fixed;
                 tabControl1.Alignment = TabAlignment.Left;
-                tabControl1.ItemSize = new Size(32, 100);
             }
             else if (tabControl1.Alignment == TabAlignment.Left)
             {
-                tabControl1.SizeMode = TabSizeMode.Fixed;
                 tabControl1.Alignment = TabAlignment.Right;
-                tabControl1.ItemSize = new Size(32, 100);
             }
             else
             {
-                tabControl1.SizeMode = TabSizeMode.Normal;
                 tabControl1.Alignment = TabAlignment.Top;
             }
         }
 
         private void extButtonTest_Click(object sender, EventArgs e)
         {
-            tabControl1.SideTabSetup();
+            tabControl1.SideTabReorder();
         }
     }
 }
