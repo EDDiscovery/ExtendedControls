@@ -84,6 +84,9 @@ namespace ExtendedControls
             this.numericUpDownCBTickStyleTickSize = new System.Windows.Forms.NumericUpDown();
             this.panel_themeSPanel = new System.Windows.Forms.Panel();
             this.label8 = new System.Windows.Forms.Label();
+            this.comboBox_MainTabControlShape = new System.Windows.Forms.ComboBox();
+            this.comboBox_MainTabControlPosition = new System.Windows.Forms.ComboBox();
+            this.comboBox_MainTabControlStyle = new System.Windows.Forms.ComboBox();
             this.comboBox_ButtonStyle = new System.Windows.Forms.ComboBox();
             this.comboBox_TextBorder = new System.Windows.Forms.ComboBox();
             this.panel_themeTabStripSelected = new System.Windows.Forms.Panel();
@@ -136,6 +139,7 @@ namespace ExtendedControls
             this.label23 = new System.Windows.Forms.Label();
             this.label18 = new System.Windows.Forms.Label();
             this.label24 = new System.Windows.Forms.Label();
+            this.label48 = new System.Windows.Forms.Label();
             this.label25 = new System.Windows.Forms.Label();
             this.label17 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
@@ -145,6 +149,9 @@ namespace ExtendedControls
             this.label43 = new System.Windows.Forms.Label();
             this.label21 = new System.Windows.Forms.Label();
             this.label28 = new System.Windows.Forms.Label();
+            this.label47 = new System.Windows.Forms.Label();
+            this.label20 = new System.Windows.Forms.Label();
+            this.label19 = new System.Windows.Forms.Label();
             this.label44 = new System.Windows.Forms.Label();
             this.label31 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
@@ -290,7 +297,7 @@ namespace ExtendedControls
             // buttonOK
             // 
             this.buttonOK.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.buttonOK.Location = new System.Drawing.Point(1054, 691);
+            this.buttonOK.Location = new System.Drawing.Point(1054, 715);
             this.buttonOK.Name = "buttonOK";
             this.buttonOK.Size = new System.Drawing.Size(80, 24);
             this.buttonOK.TabIndex = 0;
@@ -337,6 +344,9 @@ namespace ExtendedControls
             this.groupBoxColors.Controls.Add(this.numericUpDownCBTickStyleTickSize);
             this.groupBoxColors.Controls.Add(this.panel_themeSPanel);
             this.groupBoxColors.Controls.Add(this.label8);
+            this.groupBoxColors.Controls.Add(this.comboBox_MainTabControlShape);
+            this.groupBoxColors.Controls.Add(this.comboBox_MainTabControlPosition);
+            this.groupBoxColors.Controls.Add(this.comboBox_MainTabControlStyle);
             this.groupBoxColors.Controls.Add(this.comboBox_ButtonStyle);
             this.groupBoxColors.Controls.Add(this.comboBox_TextBorder);
             this.groupBoxColors.Controls.Add(this.panel_themeTabStripSelected);
@@ -389,6 +399,7 @@ namespace ExtendedControls
             this.groupBoxColors.Controls.Add(this.label23);
             this.groupBoxColors.Controls.Add(this.label18);
             this.groupBoxColors.Controls.Add(this.label24);
+            this.groupBoxColors.Controls.Add(this.label48);
             this.groupBoxColors.Controls.Add(this.label25);
             this.groupBoxColors.Controls.Add(this.label17);
             this.groupBoxColors.Controls.Add(this.label2);
@@ -398,6 +409,9 @@ namespace ExtendedControls
             this.groupBoxColors.Controls.Add(this.label43);
             this.groupBoxColors.Controls.Add(this.label21);
             this.groupBoxColors.Controls.Add(this.label28);
+            this.groupBoxColors.Controls.Add(this.label47);
+            this.groupBoxColors.Controls.Add(this.label20);
+            this.groupBoxColors.Controls.Add(this.label19);
             this.groupBoxColors.Controls.Add(this.label44);
             this.groupBoxColors.Controls.Add(this.label31);
             this.groupBoxColors.Controls.Add(this.label4);
@@ -505,7 +519,7 @@ namespace ExtendedControls
             this.groupBoxColors.Controls.Add(this.panel_themeForm);
             this.groupBoxColors.Location = new System.Drawing.Point(3, 12);
             this.groupBoxColors.Name = "groupBoxColors";
-            this.groupBoxColors.Size = new System.Drawing.Size(1142, 507);
+            this.groupBoxColors.Size = new System.Drawing.Size(1142, 547);
             this.groupBoxColors.TabIndex = 19;
             this.groupBoxColors.TabStop = false;
             this.groupBoxColors.Text = "Colours";
@@ -518,7 +532,6 @@ namespace ExtendedControls
             this.checkBoxButtonImageBackground.Size = new System.Drawing.Size(71, 17);
             this.checkBoxButtonImageBackground.TabIndex = 19;
             this.checkBoxButtonImageBackground.Text = "Img Back";
-            this.toolTip.SetToolTip(this.checkBoxButtonImageBackground, "Buttons with just images do they have background?");
             this.checkBoxButtonImageBackground.UseVisualStyleBackColor = true;
             // 
             // checkBoxButtonImageBorder
@@ -529,7 +542,6 @@ namespace ExtendedControls
             this.checkBoxButtonImageBorder.Size = new System.Drawing.Size(77, 17);
             this.checkBoxButtonImageBorder.TabIndex = 19;
             this.checkBoxButtonImageBorder.Text = "Img Border";
-            this.toolTip.SetToolTip(this.checkBoxButtonImageBorder, "Buttons with just images do they have border?");
             this.checkBoxButtonImageBorder.UseVisualStyleBackColor = true;
             // 
             // buttonPanelGradient8
@@ -692,7 +704,7 @@ namespace ExtendedControls
             // buttonTabControlTabGradient
             // 
             this.buttonTabControlTabGradient.Image = global::ExtendedControls.Properties.Resources.clock;
-            this.buttonTabControlTabGradient.Location = new System.Drawing.Point(909, 250);
+            this.buttonTabControlTabGradient.Location = new System.Drawing.Point(909, 170);
             this.buttonTabControlTabGradient.Name = "buttonTabControlTabGradient";
             this.buttonTabControlTabGradient.Size = new System.Drawing.Size(32, 32);
             this.buttonTabControlTabGradient.TabIndex = 13;
@@ -809,7 +821,7 @@ namespace ExtendedControls
             // label36
             // 
             this.label36.AutoSize = true;
-            this.label36.Location = new System.Drawing.Point(737, 375);
+            this.label36.Location = new System.Drawing.Point(737, 255);
             this.label36.Name = "label36";
             this.label36.Size = new System.Drawing.Size(49, 13);
             this.label36.TabIndex = 11;
@@ -818,7 +830,7 @@ namespace ExtendedControls
             // label29
             // 
             this.label29.AutoSize = true;
-            this.label29.Location = new System.Drawing.Point(576, 463);
+            this.label29.Location = new System.Drawing.Point(580, 419);
             this.label29.Name = "label29";
             this.label29.Size = new System.Drawing.Size(44, 13);
             this.label29.TabIndex = 11;
@@ -846,7 +858,7 @@ namespace ExtendedControls
             // 
             this.panel_themeSPanel.AccessibleDescription = "";
             this.panel_themeSPanel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel_themeSPanel.Location = new System.Drawing.Point(626, 458);
+            this.panel_themeSPanel.Location = new System.Drawing.Point(630, 414);
             this.panel_themeSPanel.Name = "panel_themeSPanel";
             this.panel_themeSPanel.Size = new System.Drawing.Size(32, 32);
             this.panel_themeSPanel.TabIndex = 6;
@@ -861,6 +873,45 @@ namespace ExtendedControls
             this.label8.TabIndex = 6;
             this.label8.Text = "Fore";
             // 
+            // comboBox_MainTabControlShape
+            // 
+            this.comboBox_MainTabControlShape.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBox_MainTabControlShape.FormattingEnabled = true;
+            this.comboBox_MainTabControlShape.Items.AddRange(new object[] {
+            "System",
+            "Flat",
+            "Gradient"});
+            this.comboBox_MainTabControlShape.Location = new System.Drawing.Point(868, 506);
+            this.comboBox_MainTabControlShape.Name = "comboBox_MainTabControlShape";
+            this.comboBox_MainTabControlShape.Size = new System.Drawing.Size(120, 21);
+            this.comboBox_MainTabControlShape.TabIndex = 10;
+            // 
+            // comboBox_MainTabControlPosition
+            // 
+            this.comboBox_MainTabControlPosition.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBox_MainTabControlPosition.FormattingEnabled = true;
+            this.comboBox_MainTabControlPosition.Items.AddRange(new object[] {
+            "System",
+            "Flat",
+            "Gradient"});
+            this.comboBox_MainTabControlPosition.Location = new System.Drawing.Point(868, 457);
+            this.comboBox_MainTabControlPosition.Name = "comboBox_MainTabControlPosition";
+            this.comboBox_MainTabControlPosition.Size = new System.Drawing.Size(120, 21);
+            this.comboBox_MainTabControlPosition.TabIndex = 10;
+            // 
+            // comboBox_MainTabControlStyle
+            // 
+            this.comboBox_MainTabControlStyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBox_MainTabControlStyle.FormattingEnabled = true;
+            this.comboBox_MainTabControlStyle.Items.AddRange(new object[] {
+            "System",
+            "Flat",
+            "Gradient"});
+            this.comboBox_MainTabControlStyle.Location = new System.Drawing.Point(868, 482);
+            this.comboBox_MainTabControlStyle.Name = "comboBox_MainTabControlStyle";
+            this.comboBox_MainTabControlStyle.Size = new System.Drawing.Size(120, 21);
+            this.comboBox_MainTabControlStyle.TabIndex = 10;
+            // 
             // comboBox_ButtonStyle
             // 
             this.comboBox_ButtonStyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -869,11 +920,10 @@ namespace ExtendedControls
             "System",
             "Flat",
             "Gradient"});
-            this.comboBox_ButtonStyle.Location = new System.Drawing.Point(390, 460);
+            this.comboBox_ButtonStyle.Location = new System.Drawing.Point(565, 506);
             this.comboBox_ButtonStyle.Name = "comboBox_ButtonStyle";
-            this.comboBox_ButtonStyle.Size = new System.Drawing.Size(121, 21);
+            this.comboBox_ButtonStyle.Size = new System.Drawing.Size(120, 21);
             this.comboBox_ButtonStyle.TabIndex = 10;
-            this.comboBox_ButtonStyle.SelectionChangeCommitted += new System.EventHandler(this.comboBox_ButtonStyle_SelectionChangeCommitted);
             // 
             // comboBox_TextBorder
             // 
@@ -883,17 +933,16 @@ namespace ExtendedControls
             "System",
             "Flat",
             "Gradient"});
-            this.comboBox_TextBorder.Location = new System.Drawing.Point(150, 460);
+            this.comboBox_TextBorder.Location = new System.Drawing.Point(150, 506);
             this.comboBox_TextBorder.Name = "comboBox_TextBorder";
-            this.comboBox_TextBorder.Size = new System.Drawing.Size(121, 21);
+            this.comboBox_TextBorder.Size = new System.Drawing.Size(120, 21);
             this.comboBox_TextBorder.TabIndex = 10;
-            this.comboBox_TextBorder.SelectionChangeCommitted += new System.EventHandler(this.comboBox_TextBorder_SelectionChangeCommitted);
             // 
             // panel_themeTabStripSelected
             // 
             this.panel_themeTabStripSelected.AccessibleDescription = "";
             this.panel_themeTabStripSelected.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel_themeTabStripSelected.Location = new System.Drawing.Point(790, 370);
+            this.panel_themeTabStripSelected.Location = new System.Drawing.Point(790, 250);
             this.panel_themeTabStripSelected.Name = "panel_themeTabStripSelected";
             this.panel_themeTabStripSelected.Size = new System.Drawing.Size(32, 32);
             this.panel_themeTabStripSelected.TabIndex = 9;
@@ -903,7 +952,7 @@ namespace ExtendedControls
             // 
             this.panel_themeTabControlPageBack.AccessibleDescription = "";
             this.panel_themeTabControlPageBack.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel_themeTabControlPageBack.Location = new System.Drawing.Point(870, 292);
+            this.panel_themeTabControlPageBack.Location = new System.Drawing.Point(870, 212);
             this.panel_themeTabControlPageBack.Name = "panel_themeTabControlPageBack";
             this.panel_themeTabControlPageBack.Size = new System.Drawing.Size(32, 32);
             this.panel_themeTabControlPageBack.TabIndex = 9;
@@ -1384,6 +1433,15 @@ namespace ExtendedControls
             this.label24.TabIndex = 6;
             this.label24.Text = "Selected\r\nBack";
             // 
+            // label48
+            // 
+            this.label48.AutoSize = true;
+            this.label48.Location = new System.Drawing.Point(852, 337);
+            this.label48.Name = "label48";
+            this.label48.Size = new System.Drawing.Size(89, 13);
+            this.label48.TabIndex = 6;
+            this.label48.Text = "Drop Down Back";
+            // 
             // label25
             // 
             this.label25.AutoSize = true;
@@ -1414,7 +1472,7 @@ namespace ExtendedControls
             // label22
             // 
             this.label22.AutoSize = true;
-            this.label22.Location = new System.Drawing.Point(669, 463);
+            this.label22.Location = new System.Drawing.Point(673, 419);
             this.label22.Name = "label22";
             this.label22.Size = new System.Drawing.Size(33, 13);
             this.label22.TabIndex = 6;
@@ -1433,7 +1491,7 @@ namespace ExtendedControls
             // 
             this.label26.AutoSize = true;
             this.label26.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.label26.Location = new System.Drawing.Point(797, 292);
+            this.label26.Location = new System.Drawing.Point(797, 212);
             this.label26.Name = "label26";
             this.label26.Size = new System.Drawing.Size(54, 13);
             this.label26.TabIndex = 6;
@@ -1444,7 +1502,7 @@ namespace ExtendedControls
             // 
             this.label43.AutoSize = true;
             this.label43.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.label43.Location = new System.Drawing.Point(797, 257);
+            this.label43.Location = new System.Drawing.Point(797, 177);
             this.label43.Name = "label43";
             this.label43.Size = new System.Drawing.Size(60, 13);
             this.label43.TabIndex = 6;
@@ -1465,25 +1523,52 @@ namespace ExtendedControls
             // label28
             // 
             this.label28.AutoSize = true;
-            this.label28.Location = new System.Drawing.Point(562, 250);
+            this.label28.Location = new System.Drawing.Point(562, 257);
             this.label28.Name = "label28";
             this.label28.Size = new System.Drawing.Size(62, 13);
             this.label28.TabIndex = 6;
             this.label28.Text = "Check Tick";
             // 
+            // label47
+            // 
+            this.label47.AutoSize = true;
+            this.label47.Location = new System.Drawing.Point(772, 509);
+            this.label47.Name = "label47";
+            this.label47.Size = new System.Drawing.Size(86, 13);
+            this.label47.TabIndex = 6;
+            this.label47.Text = "Main Tab Shape";
+            // 
+            // label20
+            // 
+            this.label20.AutoSize = true;
+            this.label20.Location = new System.Drawing.Point(773, 459);
+            this.label20.Name = "label20";
+            this.label20.Size = new System.Drawing.Size(92, 13);
+            this.label20.TabIndex = 6;
+            this.label20.Text = "Main Tab Position";
+            // 
+            // label19
+            // 
+            this.label19.AutoSize = true;
+            this.label19.Location = new System.Drawing.Point(773, 485);
+            this.label19.Name = "label19";
+            this.label19.Size = new System.Drawing.Size(78, 13);
+            this.label19.TabIndex = 6;
+            this.label19.Text = "Main Tab Style";
+            // 
             // label44
             // 
             this.label44.AutoSize = true;
-            this.label44.Location = new System.Drawing.Point(307, 458);
+            this.label44.Location = new System.Drawing.Point(409, 509);
             this.label44.Name = "label44";
-            this.label44.Size = new System.Drawing.Size(64, 13);
+            this.label44.Size = new System.Drawing.Size(138, 13);
             this.label44.TabIndex = 6;
-            this.label44.Text = "Button Style";
+            this.label44.Text = "Button/ComboBox etc Style";
             // 
             // label31
             // 
             this.label31.AutoSize = true;
-            this.label31.Location = new System.Drawing.Point(36, 458);
+            this.label31.Location = new System.Drawing.Point(36, 509);
             this.label31.Name = "label31";
             this.label31.Size = new System.Drawing.Size(64, 13);
             this.label31.TabIndex = 6;
@@ -1695,7 +1780,7 @@ namespace ExtendedControls
             // 
             this.panel_themeTabControlButtonBack2.AccessibleDescription = "";
             this.panel_themeTabControlButtonBack2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel_themeTabControlButtonBack2.Location = new System.Drawing.Point(889, 250);
+            this.panel_themeTabControlButtonBack2.Location = new System.Drawing.Point(889, 170);
             this.panel_themeTabControlButtonBack2.Name = "panel_themeTabControlButtonBack2";
             this.panel_themeTabControlButtonBack2.Size = new System.Drawing.Size(20, 32);
             this.panel_themeTabControlButtonBack2.TabIndex = 5;
@@ -1715,7 +1800,7 @@ namespace ExtendedControls
             // 
             this.panel_themeTabControlButtonBack.AccessibleDescription = "";
             this.panel_themeTabControlButtonBack.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel_themeTabControlButtonBack.Location = new System.Drawing.Point(870, 250);
+            this.panel_themeTabControlButtonBack.Location = new System.Drawing.Point(870, 170);
             this.panel_themeTabControlButtonBack.Name = "panel_themeTabControlButtonBack";
             this.panel_themeTabControlButtonBack.Size = new System.Drawing.Size(20, 32);
             this.panel_themeTabControlButtonBack.TabIndex = 5;
@@ -2145,7 +2230,7 @@ namespace ExtendedControls
             // 
             this.panel_themeLabel.AccessibleDescription = "";
             this.panel_themeLabel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel_themeLabel.Location = new System.Drawing.Point(710, 458);
+            this.panel_themeLabel.Location = new System.Drawing.Point(714, 414);
             this.panel_themeLabel.Name = "panel_themeLabel";
             this.panel_themeLabel.Size = new System.Drawing.Size(32, 32);
             this.panel_themeLabel.TabIndex = 5;
@@ -2640,13 +2725,12 @@ namespace ExtendedControls
             this.groupBox1.Controls.Add(this.label33);
             this.groupBox1.Controls.Add(this.comboBoxSkinnyStyle);
             this.groupBox1.Controls.Add(this.label46);
-            this.groupBox1.Location = new System.Drawing.Point(3, 525);
+            this.groupBox1.Location = new System.Drawing.Point(3, 565);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(1142, 139);
             this.groupBox1.TabIndex = 20;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Other Controls";
-            this.groupBox1.Enter += new System.EventHandler(this.groupBox1_Enter);
             // 
             // label27
             // 
@@ -2730,15 +2814,10 @@ namespace ExtendedControls
             // 
             this.comboBoxSkinnyStyle.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxSkinnyStyle.FormattingEnabled = true;
-            this.comboBoxSkinnyStyle.Items.AddRange(new object[] {
-            "Normal",
-            "Skinny",
-            "Skinny with buttons"});
             this.comboBoxSkinnyStyle.Location = new System.Drawing.Point(491, 28);
             this.comboBoxSkinnyStyle.Name = "comboBoxSkinnyStyle";
             this.comboBoxSkinnyStyle.Size = new System.Drawing.Size(137, 21);
             this.comboBoxSkinnyStyle.TabIndex = 10;
-            this.comboBoxSkinnyStyle.SelectionChangeCommitted += new System.EventHandler(this.comboBox_ButtonStyle_SelectionChangeCommitted);
             // 
             // label46
             // 
@@ -2751,9 +2830,9 @@ namespace ExtendedControls
             // 
             // checkBoxDarkMode
             // 
-            this.checkBoxDarkMode.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.checkBoxDarkMode.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             this.checkBoxDarkMode.AutoSize = true;
-            this.checkBoxDarkMode.Location = new System.Drawing.Point(27, 692);
+            this.checkBoxDarkMode.Location = new System.Drawing.Point(27, 716);
             this.checkBoxDarkMode.Name = "checkBoxDarkMode";
             this.checkBoxDarkMode.Size = new System.Drawing.Size(110, 17);
             this.checkBoxDarkMode.TabIndex = 21;
@@ -2764,7 +2843,7 @@ namespace ExtendedControls
             // buttonCancel
             // 
             this.buttonCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.buttonCancel.Location = new System.Drawing.Point(965, 691);
+            this.buttonCancel.Location = new System.Drawing.Point(965, 715);
             this.buttonCancel.Name = "buttonCancel";
             this.buttonCancel.Size = new System.Drawing.Size(80, 24);
             this.buttonCancel.TabIndex = 0;
@@ -2798,10 +2877,11 @@ namespace ExtendedControls
             // 
             // checkBoxApplyOnEachChange
             // 
+            this.checkBoxApplyOnEachChange.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
             this.checkBoxApplyOnEachChange.AutoSize = true;
             this.checkBoxApplyOnEachChange.Checked = true;
             this.checkBoxApplyOnEachChange.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.checkBoxApplyOnEachChange.Location = new System.Drawing.Point(175, 692);
+            this.checkBoxApplyOnEachChange.Location = new System.Drawing.Point(175, 716);
             this.checkBoxApplyOnEachChange.Name = "checkBoxApplyOnEachChange";
             this.checkBoxApplyOnEachChange.Size = new System.Drawing.Size(155, 17);
             this.checkBoxApplyOnEachChange.TabIndex = 2;
@@ -2813,7 +2893,7 @@ namespace ExtendedControls
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1151, 728);
+            this.ClientSize = new System.Drawing.Size(1151, 752);
             this.Controls.Add(this.checkBoxApplyOnEachChange);
             this.Controls.Add(this.checkBoxDarkMode);
             this.Controls.Add(this.groupBox1);
@@ -3074,5 +3154,12 @@ namespace ExtendedControls
         private System.Windows.Forms.Panel panel_themePanel52;
         private System.Windows.Forms.CheckBox checkBoxButtonImageBackground;
         private System.Windows.Forms.CheckBox checkBoxButtonImageBorder;
+        private System.Windows.Forms.ComboBox comboBox_MainTabControlStyle;
+        private System.Windows.Forms.Label label19;
+        private System.Windows.Forms.ComboBox comboBox_MainTabControlShape;
+        private System.Windows.Forms.ComboBox comboBox_MainTabControlPosition;
+        private System.Windows.Forms.Label label47;
+        private System.Windows.Forms.Label label20;
+        private System.Windows.Forms.Label label48;
     }
 }

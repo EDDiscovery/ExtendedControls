@@ -38,7 +38,7 @@ namespace TestExtendedControls
             }
             else
             {
-                Theme.Current = themelist.FindTheme("Elite Verdana Gradiant Skinny Scroll");
+                Theme.Current = themelist.FindTheme("Elite Verdana Gradiant Skinny Scroll Buttons");
             }
 
             //themelist.SetThemeByName("Windows Default");
@@ -46,6 +46,8 @@ namespace TestExtendedControls
 
             Theme.Current.WindowsFrame = true;
             Theme.Current.ApplyStd(this);
+            extTabControl1.ThemeAsMainTab(Theme.Current);
+
             labelName.Text = Theme.Current.Name;
 
             extComboBoxTheme.Items.AddRange(themelist.GetThemeNames());
@@ -277,8 +279,10 @@ namespace TestExtendedControls
         {
             ThemeEditor te = new ThemeEditor();
             te.InitForm(Theme.Current);
-            te.ApplyChanges += (o) => {
-               o.ApplyStd(this);
+            te.ApplyChanges += (o) => 
+            {
+                o.ApplyStd(this);
+                extTabControl1.ThemeAsMainTab(o);
                 UpdateLabels(o);
             };
 
@@ -326,6 +330,7 @@ namespace TestExtendedControls
                 {
                     Theme.Current = set;
                     Theme.Current.ApplyStd(this);
+                    extTabControl1.ThemeAsMainTab(Theme.Current);
                     labelName.Text = Theme.Current.Name;
 
                 }
@@ -343,6 +348,7 @@ namespace TestExtendedControls
             string name = (string)extComboBoxTheme.SelectedItem;
             Theme.Current = themelist.FindTheme(name);
             Theme.Current.ApplyStd(this);
+            extTabControl1.ThemeAsMainTab(Theme.Current);
             labelName.Text = name;
 
 
@@ -375,7 +381,8 @@ namespace TestExtendedControls
 
         private void extTabControl1_MouseDown(object sender, MouseEventArgs e)
         {
-            contextMenuStripTabs.Show(extTabControl1.PointToScreen(e.Location));
+            if ( e.Button == MouseButtons.Right)
+                contextMenuStripTabs.Show(extTabControl1.PointToScreen(e.Location));
         }
 
         private void TestTheme_MouseDown(object sender, MouseEventArgs e)

@@ -24,12 +24,17 @@ namespace ExtendedControls
         {
             if (name.EqualsIIC("Square"))
                 return new TabStyleSquare();
-            if (name.EqualsIIC("RoundedEdge"))
+            else if (name.EqualsIIC("RoundedEdge"))
                 return new TabStyleRoundedEdge();
-            if (name.EqualsIIC("RoundedButtons"))
+            else if (name.EqualsIIC("RoundedButtons"))
                 return new TabStyleRoundedButtons();
-            return new TabStyleAngled();
+            else if (name.EqualsIIC("LeftSlant"))
+                return new TabStyleLeftSlant();
+            else
+                return new TabStyleAngled();
         }
+
+        static public string[] TabStyles = { "Angled", "Square", "RoundedEdge", "RoundedButtons", "LeftSlant" };
 
         public abstract void DrawTab(Graphics gr, Rectangle borderrect, int index, bool selected, Color color1, Color color2, Color coloroutline, TabAlignment alignment, float angle);
         public abstract void DrawText(Graphics gr, Rectangle borderrect, int index, bool selected, Color color, string text, Font ft, Image icon, TabAlignment alignment);
@@ -316,5 +321,55 @@ namespace ExtendedControls
             base.DrawText(gr, borderrect, index, selected, color, text, ft, icon);
         }
     }
+
+    public class TabStyleLeftSlant : TabStyleCustom
+    {
+        public override string Name => "LeftSlant";
+        const int slant = 6;
+
+        public override void DrawTab(Graphics gr, Rectangle borderrect, int index, bool selected, Color color1, Color color2, Color coloroutline, TabAlignment alignment, float angle)
+        {
+            bool attopbottom = alignment == TabAlignment.Top || alignment == TabAlignment.Bottom;
+
+            GraphicsPath border = new GraphicsPath();
+            GraphicsPath fill = new GraphicsPath();
+
+            int xfar = borderrect.Right - 1;
+
+            if (!attopbottom)
+            {
+                borderrect.Y += 2;
+            }
+
+            int ybot = alignment == TabAlignment.Bottom ? (borderrect.Y) : (borderrect.Bottom - 1);
+            int ytop = alignment == TabAlignment.Bottom ? (borderrect.Bottom - 1 - ((selected) ? 0 : 2)) : alignment == TabAlignment.Top ? (borderrect.Y - ((selected) ? 2 : 0)) : borderrect.Y;
+
+            //            System.Diagnostics.Debug.WriteLine($"Tab {index} {alignment} {borderrect} ytop {ytop} ybot {ybot}");
+
+            border.AddLine(borderrect.X, ybot, borderrect.X + slant, ytop);    // left line
+            border.AddLine(borderrect.X + slant, ytop, xfar, ytop);   // top line         
+            border.AddLine(xfar, ytop, xfar, ybot);
+            border.AddLine(xfar, ybot, borderrect.X, ybot);
+            fill.AddLine(borderrect.X, ybot + 1, borderrect.X + slant, ytop);
+            fill.AddLine(borderrect.X + slant, ytop, xfar, ytop);
+            fill.AddLine(xfar, ytop, xfar, ybot + 1);
+
+            gr.SmoothingMode = SmoothingMode.Default;
+
+            using (Brush b = new System.Drawing.Drawing2D.LinearGradientBrush(borderrect, color1, color2, angle))
+                gr.FillPath(b, fill);
+
+            gr.SmoothingMode = SmoothingMode.AntiAlias;
+
+            using (Pen p = new Pen(coloroutline, 1.0F))
+                gr.DrawPath(p, border);
+        }
+
+        public override void DrawText(Graphics gr, Rectangle borderrect, int index, bool selected, Color color, string text, Font ft, Image icon, TabAlignment alignment)        // provide a standard version..
+        {
+            base.DrawText(gr, borderrect, index, selected, color, text, ft, icon);
+        }
+    }
+
 }
 

@@ -43,9 +43,6 @@ namespace ExtendedControls
         {
             Theme = new Theme(toedit);              // take a copy
 
-            comboBox_TextBorder.DataSource = Theme.TextboxBorderStyles;
-            comboBox_ButtonStyle.DataSource = Theme.ButtonStyles;
-
             var tp = typeof(Theme).GetProperties(System.Reflection.BindingFlags.Public| System.Reflection.BindingFlags.Instance);
             Dictionary<string, PropertyInfo> np = tp.ToDictionary(k => k.Name, v => v);
 
@@ -227,35 +224,61 @@ namespace ExtendedControls
             InitColourPatch(panel_chart7, "Chart Series 7", np[nameof(Theme.Chart7)]);
             InitColourPatch(panel_chart8, "Chart Series 8", np[nameof(Theme.Chart8)]);
 
-            comboBox_TextBorder.SelectedItem = Theme.TextBoxBorderStyle;
-            comboBox_ButtonStyle.SelectedItem = Theme.ButtonStyle;
-
             InitColourPatch(panel_themeSPanel, "S-Panel Text Colour", np[nameof(Theme.SPanelColor)]);
             InitColourPatch(panel_themeLabel, "Label Text Colour", np[nameof(Theme.LabelColor)]);
-
-            checkBox_theme_windowframe.Checked = Environment.OSVersion.Platform != PlatformID.Win32NT ? false : Theme.WindowsFrame;
-            UpdateFontText();
-            trackBar_theme_opacity.Value = (int)Theme.Opacity;
             InitColourPatch(panel_themeTransparentColourKey, "Transparent Colour Key", np[nameof(Theme.TransparentColorKey)]);
 
+            // other controls
+
+            comboBoxSkinnyStyle.Items.AddRange(new object[] { "Normal", "Skinny", "Skinny with buttons"});
+            comboBoxSkinnyStyle.SelectedIndex = Theme.SkinnyScrollBars ? (Theme.SkinnyScrollBarsHaveButtons ? 2 : 1) : 0;
+            comboBoxSkinnyStyle.SelectedIndexChanged += ComboBoxSkinnyStyle_SelectedIndexChanged;
+
+            comboBox_TextBorder.DataSource = Theme.TextboxBorderStyles;
+            comboBox_TextBorder.SelectedItem = Theme.TextBoxBorderStyle;
+            comboBox_TextBorder.SelectionChangeCommitted += new System.EventHandler(this.comboBox_TextBorder_SelectionChangeCommitted);
+
+            comboBox_ButtonStyle.DataSource = Theme.ButtonStyles;
+            comboBox_ButtonStyle.SelectedItem = Theme.ButtonStyle;
+            comboBox_ButtonStyle.SelectionChangeCommitted += new System.EventHandler(this.comboBox_ButtonStyle_SelectionChangeCommitted);
+
+            comboBox_MainTabControlStyle.DataSource = Theme.ButtonStyles;
+            comboBox_MainTabControlStyle.SelectedItem = Theme.MainTabControlStyle;
+            comboBox_MainTabControlStyle.SelectedIndexChanged += new System.EventHandler(this.comboBox_MainTabControlStyle_SelectionChangeCommitted);
+
+            comboBox_MainTabControlPosition.DataSource = new string[] { TabAlignment.Top.ToString(), TabAlignment.Bottom.ToString(), TabAlignment.Left.ToString(), TabAlignment.Right.ToString() };
+            comboBox_MainTabControlPosition.SelectedItem = Theme.MainTabControlPosition;
+            comboBox_MainTabControlPosition.SelectionChangeCommitted += new System.EventHandler(this.comboBox_MainTabControlPosition_SelectionChangeCommitted);
+
+            comboBox_MainTabControlShape.DataSource = TabStyleCustom.TabStyles;
+            comboBox_MainTabControlShape.SelectedItem = Theme.MainTabControlTabShape;
+            comboBox_MainTabControlShape.SelectionChangeCommitted += new System.EventHandler(this.comboBox_MainTabControlShape_SelectionChangeCommitted);
+
+            checkBox_theme_windowframe.Checked = Environment.OSVersion.Platform != PlatformID.Win32NT ? false : Theme.WindowsFrame;
+            checkBox_theme_windowframe.CheckedChanged += new System.EventHandler(this.checkBox_theme_windowframe_CheckedChanged);
+
+            UpdateFontText();
+
+            trackBar_theme_opacity.Value = (int)Theme.Opacity;
+            trackBar_theme_opacity.ValueChanged += new System.EventHandler(this.trackBar_theme_opacity_ValueChanged);
+
             numericUpDownDialogFontScaling.Value = (decimal)Theme.DialogFontScaling;
+            numericUpDownDialogFontScaling.ValueChanged += new System.EventHandler(this.numericUpDownDialogFontScaling_ValueChanged);
+
             numericUpDownMouseOverScaling.Value = (decimal)Theme.MouseOverScaling;
+            numericUpDownMouseOverScaling.ValueChanged += new System.EventHandler(this.numericUpDownMouseOverScaling_ValueChanged);
+
             numericUpDownMouseSelectedScaling.Value = (decimal)Theme.MouseSelectedScaling;
+            numericUpDownMouseSelectedScaling.ValueChanged += new System.EventHandler(this.numericUpDownMouseSelectedScaling_ValueChanged);
+
             numericUpDownDisabledScaling.Value = (decimal)Theme.DisabledScaling;
+            numericUpDownDisabledScaling.ValueChanged += new System.EventHandler(this.numericUpDownDisabledScaling_ValueChanged);
 
             checkBoxButtonImageBackground.Checked = Theme.ImageButtonsHaveBackground;
             checkBoxButtonImageBorder.Checked = Theme.ImageButtonsHaveBorders;
 
-            this.checkBox_theme_windowframe.CheckedChanged += new System.EventHandler(this.checkBox_theme_windowframe_CheckedChanged);
-            this.comboBoxSkinnyStyle.SelectedIndex = Theme.SkinnyScrollBars ? (Theme.SkinnyScrollBarsHaveButtons ? 2 : 1) : 0;
-            this.comboBoxSkinnyStyle.SelectedIndexChanged += ComboBoxSkinnyStyle_SelectedIndexChanged;
-            this.trackBar_theme_opacity.ValueChanged += new System.EventHandler(this.trackBar_theme_opacity_ValueChanged);
-            this.numericUpDownDisabledScaling.ValueChanged += new System.EventHandler(this.numericUpDownDisabledScaling_ValueChanged);
-            this.numericUpDownMouseSelectedScaling.ValueChanged += new System.EventHandler(this.numericUpDownMouseSelectedScaling_ValueChanged);
-            this.numericUpDownMouseOverScaling.ValueChanged += new System.EventHandler(this.numericUpDownMouseOverScaling_ValueChanged);
-            this.numericUpDownDialogFontScaling.ValueChanged += new System.EventHandler(this.numericUpDownDialogFontScaling_ValueChanged);
-            this.checkBoxButtonImageBackground.CheckedChanged += CheckBoxButtonImageBackground_CheckedChanged;
-            this.checkBoxButtonImageBorder.CheckedChanged += CheckBoxButtonImageBorder_CheckedChanged;
+            checkBoxButtonImageBackground.CheckedChanged += CheckBoxButtonImageBackground_CheckedChanged;
+            checkBoxButtonImageBorder.CheckedChanged += CheckBoxButtonImageBorder_CheckedChanged;
         }
 
         // all call this to change 
@@ -467,6 +490,24 @@ namespace ExtendedControls
             Apply();
         }
 
+        private void comboBox_MainTabControlStyle_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+            Theme.MainTabControlStyle = (string)comboBox_MainTabControlStyle.SelectedItem;
+            Apply();
+        }
+
+        private void comboBox_MainTabControlPosition_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+            Theme.MainTabControlPosition = (string)comboBox_MainTabControlPosition.SelectedItem;
+            Apply();
+        }
+
+        private void comboBox_MainTabControlShape_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+            Theme.MainTabControlTabShape = (string)comboBox_MainTabControlShape.SelectedItem;
+            Apply();
+        }
+
         private void buttonOK_Click(object sender, EventArgs e)
         {
             if (pendingchanges)
@@ -576,6 +617,7 @@ namespace ExtendedControls
         {
 
         }
+
     }
 
     public class ButtonAngle : Button

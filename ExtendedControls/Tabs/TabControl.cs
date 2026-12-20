@@ -240,9 +240,6 @@ namespace ExtendedControls
         {
             base.OnControlAdded(e);
 
-            if (SelectedTab != null && realselected == null)        // at start up, adding a first tab selected the tab
-                realselected = SelectedTab;
-
             if (!preventdoubleaddremove)
             {
                 TabList.Add((TabPage)e.Control);                   // keep a list of controls
@@ -644,6 +641,9 @@ namespace ExtendedControls
 
                     //for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"SideTab Exit Control {i} : {Controls[i].Name} {TabPages[i].Name}");
 
+                    if (realselected == null)
+                        realselected = SelectedTab;
+
                     if (SelectedTab != realselected)            // the one we want is not selected
                     {
                         int dir = SelectedTab == uparrow ? -1 : SelectedTab == downarrow ? 1 : 0;       // determine if we pressed an up/down
@@ -807,6 +807,17 @@ namespace ExtendedControls
 
             Invalidate();
             return true;
+        }
+
+        public void ThemeAsMainTab(Theme t)
+        {
+            bool system = t.MainTabControlStyle.EqualsIIC("System");
+            bool gradient = t.MainTabControlStyle.EqualsIIC("Gradient");
+            FlatStyle = system ? FlatStyle.System : gradient ? FlatStyle.Popup : FlatStyle.Flat;
+            Alignment = (TabAlignment)Enum.Parse(typeof(TabAlignment), t.MainTabControlPosition);
+            TabStyle = TabStyleCustom.Create(t.MainTabControlTabShape);
+            TabNotSelectedColor2 = gradient ? t.TabControlButtonBack2 : TabNotSelectedColor;        // this changes according to flat/gradient style
+            Invalidate();
         }
 
         #endregion
