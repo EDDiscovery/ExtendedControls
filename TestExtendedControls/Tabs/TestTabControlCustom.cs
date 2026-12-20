@@ -25,29 +25,44 @@ namespace TestExtendedControls
             Theme.Current.WindowsFrame = true;
 
             InitializeComponent();
-            tabControl1.FlatStyle = FlatStyle.Popup;
-            tabControl1.TabStyle = new TabStyleAngled();
             tabControl1.AllowDragReorder = true;
             tabControl1.ThemeColorSet = 0;
-            tabControl1.Padding = new Point(8, 4);      // 4 appears space reserved at top.
 
+            Theme.Current.ButtonStyle = Theme.ButtonstyleSystem;
             Theme.Current.ApplyStd(this);
 
-            while (tabpageno < 9)
-                MakeTabPage();
-            
+            tabControl1.ThemeColorSet = 0;
+            tabControl1.Padding = new Point(8,4);           // tab padding
+            tabControl1.TabStyle = TabStyleCustom.Create("RoundedEdge");
+            tabControl1.TabStyle = TabStyleCustom.Create("Angled");
+            //tabControl1.TabStyle = new TabStyleAngled();
+            tabControl1.SideTabSize = new Size(32, 100);
+            tabControl1.Alignment = TabAlignment.Left;
+           
+
+            tabControl2.TabStyle = new TabStyleSquare();
+            tabControl2.ThemeColorSet = 0;
+            tabControl2.Visible = false;
+
+            while (tabpageno <14)
+            {
+                tabControl1.TabPages.Add(MakeTabPage(tabpageno));
+            //    tabControl2.TabPages.Add(MakeTabPage(tabpageno));
+                tabpageno++;
+            }
+
 
         }
 
-        void MakeTabPage()
+        TabPage MakeTabPage(int tabpageno)
         {
             TabPage p = new TabPage();
-            Label l = new Label() { Location = new Point(3, 3), Text = $"Tab Page {tabpageno}", AutoSize = true};
+            Label l = new Label() { Location = new Point(3, 3), Text = $"Tab Page {tabpageno+1}", AutoSize = true, Name = (tabpageno+1).ToString() };
             p.Controls.Add(l);
             Theme.Current.ApplyStd(p);
-            tabControl1.TabPages.Add(p);
-            p.Text = $"Tab page {tabpageno}";
-            tabpageno++;
+            p.Text = $"Tab page {tabpageno+1}";
+            p.Name = p.Text;
+            return p;
         }
         private void extButtonT12_Click(object sender, EventArgs e)
         {
@@ -89,14 +104,13 @@ namespace TestExtendedControls
         private void buttonTabStyle_Click(object sender, EventArgs e)
         {
             if (tabstyle == 0)
-                tabControl1.TabStyle = new ExtendedControls.TabStyleAngled();
+                tabControl2.TabStyle = tabControl1.TabStyle = new ExtendedControls.TabStyleAngled();
             if (tabstyle == 1)
-                tabControl1.TabStyle = new ExtendedControls.TabStyleRoundedEdge();
+                tabControl2.TabStyle = tabControl1.TabStyle = new ExtendedControls.TabStyleRoundedEdge();
             if (tabstyle == 2)
-                tabControl1.TabStyle = new ExtendedControls.TabStyleSquare();
+                tabControl2.TabStyle = tabControl1.TabStyle = new ExtendedControls.TabStyleSquare();
 
             tabstyle = (tabstyle + 1) % 3;
-
         }
 
         private void buttonFlatStyle_Click(object sender, EventArgs e)
@@ -140,14 +154,37 @@ namespace TestExtendedControls
 
         private void extButtonAddTab_Click(object sender, EventArgs e)
         {
-            MakeTabPage();
+            tabControl1.TabPages.Add(MakeTabPage(tabpageno++));
         }
 
         private void extButtonRemoveTab_Click(object sender, EventArgs e)
         {
-            tabControl1.TabPages.RemoveAt(0);
+            tabControl1.TabPages.Remove(tabControl1.TabList[0]);
         }
 
+        private void extButtonPosition_Click(object sender, EventArgs e)
+        {
+            if (tabControl1.Alignment == TabAlignment.Top)
+            {
+                tabControl1.Alignment = TabAlignment.Bottom;
+            }
+            else if (tabControl1.Alignment == TabAlignment.Bottom)
+            {
+                tabControl1.Alignment = TabAlignment.Left;
+            }
+            else if (tabControl1.Alignment == TabAlignment.Left)
+            {
+                tabControl1.Alignment = TabAlignment.Right;
+            }
+            else
+            {
+                tabControl1.Alignment = TabAlignment.Top;
+            }
+        }
 
+        private void extButtonTest_Click(object sender, EventArgs e)
+        {
+            tabControl1.SideTabReorder();
+        }
     }
 }

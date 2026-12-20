@@ -348,11 +348,14 @@ namespace ExtendedControls
             if (FontHandler.IsFontAvailable(Verdana))
             {
                 themelist.Add(new Theme(elite, "Elite " + Verdana + "", Verdana, 10F));
+                themelist.Add(new Theme(elite, "Elite " + Verdana + " Skinny Scroll", Verdana, 10F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = false});
+                themelist.Add(new Theme(elite, "Elite " + Verdana + " Left Tabs Skinny Scroll", Verdana, 10F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = false, MainTabControlPosition = TabAlignment.Left.ToString(), MainTabControlTabShape = new TabStyleRoundedButtons().Name, MainTabControlStyle = Theme.ButtonstyleGradient });
                 themelist.Add(new Theme(elitegradient, "Elite " + Verdana + " Gradiant", Verdana, 10F));
-                themelist.Add(new Theme(elitegradient, "Elite " + Verdana + " Gradiant Skinny Scroll", Verdana, 10F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = true });
-                themelist.Add(new Theme(elite, "Elite " + Verdana + " Small", Verdana, 8F));
-                themelist.Add(new Theme(elite, "Elite " + Verdana + " Small Skinny Scroll", Verdana, 8F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = true });
-                themelist.Add(new Theme(elitegradient, "Elite " + Verdana + " Small Gradiant Skinny Scroll", Verdana, 8F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = true });
+                themelist.Add(new Theme(elitegradient, "Elite " + Verdana + " Gradiant Skinny Scroll Buttons", Verdana, 10F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = true });
+                themelist.Add(new Theme(elitegradient, "Elite " + Verdana + " Left Tabs Gradiant Skinny Scroll Buttons", Verdana, 10F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = true, MainTabControlPosition = TabAlignment.Left.ToString(), MainTabControlTabShape = new TabStyleRoundedButtons().Name, MainTabControlStyle = Theme.ButtonstyleGradient });
+                themelist.Add(new Theme(elite, "Elite " + Verdana + " Small", Verdana, 8F));        // NOTE USED BY EDD AS THE DEFAULT
+                themelist.Add(new Theme(elite, "Elite " + Verdana + " Small Skinny Scroll Buttons", Verdana, 8F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = true });
+                themelist.Add(new Theme(elitegradient, "Elite " + Verdana + " Small Gradiant Skinny Scroll Buttons", Verdana, 8F) { SkinnyScrollBars = true, SkinnyScrollBarsHaveButtons = true });
                 themelist.Add(new Theme(elite, "Elite " + Verdana + " High DPI", Verdana, 20F));
                 themelist.Add(new Theme(elite, "Elite " + Verdana + " Alt Grid", Verdana, 10F) { GridCellAltBack = c55 });
                 themelist.Add(new Theme(elitegradient, "Elite " + Verdana + " Gradiant Alt Grid", Verdana, 10F) { GridCellAltBack = c55 });
@@ -371,6 +374,7 @@ namespace ExtendedControls
             themelist.Add(new Theme(easydark, "Easy Dark High DPI", Arial, 20F));
 
             themelist.Add(edsm);
+            themelist.Add(new Theme(edsm, "EDSM Left Tabs Skinny Scroll") { SkinnyScrollBars = true, MainTabControlPosition = TabAlignment.Left.ToString(), MainTabControlTabShape = new TabStyleRoundedButtons().Name, MainTabControlStyle = Theme.ButtonstyleGradient });
             themelist.Add(new Theme(edsm, "EDSM Skinny Scroll", Arial) { SkinnyScrollBars = true });
             themelist.Add(new Theme(edsm, "EDSM High DPI", Arial, 20F));
 

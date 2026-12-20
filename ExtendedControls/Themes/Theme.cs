@@ -340,6 +340,10 @@ namespace ExtendedControls
         [JsonNameAttribute(new string[] { "AltFmt" }, new string[] { "tabcontrol_pageback" })]
         public Color TabControlPageBack { get; set; } = Color.Transparent;
 
+        public string MainTabControlStyle { get; set; } = null;         // as per ButtonStyle
+        public string MainTabControlPosition { get; set; } = null;      // As per TabAlignment
+        public string MainTabControlTabShape { get; set; } = null;      // As per Name in TabControlCustom
+
         //-------------------
 
         [JsonCustomFormat("AltFmt", "Std")]
@@ -687,6 +691,10 @@ namespace ExtendedControls
             TabControlButtonBack2 = buttonbackcolor_textblockdropdownbackcolor.Multiply(scalingsecondcolour);
             TabControlBorder = tabcontrolborder; TabControlBorder2 = tabcontrolborder.Multiply(scalingsecondcolour);      // darker colour
             TabControlPageBack = form;
+            
+            MainTabControlStyle = ButtonStyle;
+            MainTabControlPosition = TabAlignment.Top.ToString();
+            MainTabControlTabShape = new TabStyleAngled().Name;
 
             // default colours for panel1 is form
             for (int i = 0; i < Panel1.Length; i++)
@@ -754,7 +762,7 @@ namespace ExtendedControls
         {
             //System.Diagnostics.Debug.WriteLine($"Themer apply standard {ctrl.Name} {ctrl.GetType().Name} Font {GetFont}");
             var ret = Apply(ctrl, GetFont, nowindowsborderoverride);
-            System.Diagnostics.Debug.WriteLine($"Finish standard themeing to {ctrl.Name}");
+            //System.Diagnostics.Debug.WriteLine($"Finish standard themeing to {ctrl.Name}");
             return ret;
         }
 
@@ -1090,6 +1098,7 @@ namespace ExtendedControls
             {
                 Theme ret = (Theme)jconv;
 
+
 #if BACKWARDSUPPORT
                 if ( lackingthemepanelcolours ) // if reset panel colours 2 to 8
                 {
@@ -1110,8 +1119,17 @@ namespace ExtendedControls
                     }
                 }
 
+                // new dec 26
+                if (ret.MainTabControlStyle == null)
+                    ret.MainTabControlStyle = ret.ButtonStyle;
+                if (ret.MainTabControlPosition == null)
+                    ret.MainTabControlPosition = TabAlignment.Top.ToString();
+                if (ret.MainTabControlTabShape == null)
+                    ret.MainTabControlTabShape = new TabStyleAngled().Name;
+
                 if (usename!=null)
                     ret.Name = usename;
+
                 ret.FillInNewOptions(emitdebug);     // fill in and complain about any missing colours
 #endif
                 return ret;

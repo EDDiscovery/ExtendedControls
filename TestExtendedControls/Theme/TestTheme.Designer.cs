@@ -124,6 +124,7 @@
             this.extButtonDrawn2 = new ExtendedControls.ExtButtonDrawn();
             this.label1 = new System.Windows.Forms.Label();
             this.extButtonDemoImageInStd = new ExtendedControls.ExtButton();
+            this.extButtonNormalText = new ExtendedControls.ExtButton();
             this.extPanelGradientFill2 = new ExtendedControls.ExtPanelGradientFill();
             this.label2 = new System.Windows.Forms.Label();
             this.extPanelRollUpFlow = new ExtendedControls.ExtPanelRollUp();
@@ -152,7 +153,6 @@
             this.extPictureBoxScroll1 = new ExtendedControls.ExtPictureBoxScroll();
             this.extPictureBox1 = new ExtendedControls.ExtPictureBox();
             this.extScrollBar6 = new ExtendedControls.ExtScrollBar();
-            this.extButtonNormalText = new ExtendedControls.ExtButton();
             this.menuStrip1.SuspendLayout();
             this.toolStrip1.SuspendLayout();
             this.extFlowLayoutPanelTop.SuspendLayout();
@@ -524,6 +524,7 @@
             // 
             this.extComboBoxTheme.BackColor2 = System.Drawing.Color.Red;
             this.extComboBoxTheme.BorderColor = System.Drawing.Color.White;
+            this.extComboBoxTheme.BorderSize = 1;
             this.extComboBoxTheme.ControlBackground = System.Drawing.SystemColors.Control;
             this.extComboBoxTheme.DataSource = null;
             this.extComboBoxTheme.DisableBackgroundDisabledShadingGradient = false;
@@ -970,6 +971,7 @@
             this.extTabControl1.Name = "extTabControl1";
             this.extTabControl1.PaintTransparentColor = System.Drawing.Color.Transparent;
             this.extTabControl1.SelectedIndex = 0;
+            this.extTabControl1.SideTabSize = new System.Drawing.Size(20, 100);
             this.extTabControl1.Size = new System.Drawing.Size(612, 100);
             this.extTabControl1.TabBackgroundGradientDirection = 0F;
             this.extTabControl1.TabControlBorderColor = System.Drawing.Color.LightGray;
@@ -1378,6 +1380,7 @@
             // 
             this.extComboBox1.BackColor2 = System.Drawing.Color.Red;
             this.extComboBox1.BorderColor = System.Drawing.Color.White;
+            this.extComboBox1.BorderSize = 1;
             this.extComboBox1.ControlBackground = System.Drawing.SystemColors.Control;
             this.extComboBox1.DataSource = null;
             this.extComboBox1.DisableBackgroundDisabledShadingGradient = false;
@@ -1669,6 +1672,20 @@
             this.extButtonDemoImageInStd.TabIndex = 3;
             this.extButtonDemoImageInStd.UseVisualStyleBackColor = true;
             // 
+            // extButtonNormalText
+            // 
+            this.extButtonNormalText.BackColor2 = System.Drawing.Color.Red;
+            this.extButtonNormalText.ButtonDisabledScaling = 0.5F;
+            this.extButtonNormalText.GradientDirection = 90F;
+            this.extButtonNormalText.Location = new System.Drawing.Point(647, 35);
+            this.extButtonNormalText.MouseOverScaling = 1.3F;
+            this.extButtonNormalText.MouseSelectedScaling = 1.3F;
+            this.extButtonNormalText.Name = "extButtonNormalText";
+            this.extButtonNormalText.Size = new System.Drawing.Size(75, 23);
+            this.extButtonNormalText.TabIndex = 3;
+            this.extButtonNormalText.Text = "NormalText";
+            this.extButtonNormalText.UseVisualStyleBackColor = true;
+            // 
             // extPanelGradientFill2
             // 
             this.extPanelGradientFill2.ChildrenThemed = true;
@@ -1784,6 +1801,7 @@
             // 
             this.extComboBox2.BackColor2 = System.Drawing.Color.Red;
             this.extComboBox2.BorderColor = System.Drawing.Color.White;
+            this.extComboBox2.BorderSize = 1;
             this.extComboBox2.ControlBackground = System.Drawing.SystemColors.Control;
             this.extComboBox2.DataSource = null;
             this.extComboBox2.DisableBackgroundDisabledShadingGradient = false;
@@ -2126,20 +2144,6 @@
             this.extScrollBar6.ThumbDrawAngle = 0F;
             this.extScrollBar6.Value = 0;
             this.extScrollBar6.ValueLimited = 0;
-            // 
-            // extButtonNormalText
-            // 
-            this.extButtonNormalText.BackColor2 = System.Drawing.Color.Red;
-            this.extButtonNormalText.ButtonDisabledScaling = 0.5F;
-            this.extButtonNormalText.GradientDirection = 90F;
-            this.extButtonNormalText.Location = new System.Drawing.Point(647, 35);
-            this.extButtonNormalText.MouseOverScaling = 1.3F;
-            this.extButtonNormalText.MouseSelectedScaling = 1.3F;
-            this.extButtonNormalText.Name = "extButtonNormalText";
-            this.extButtonNormalText.Size = new System.Drawing.Size(75, 23);
-            this.extButtonNormalText.TabIndex = 3;
-            this.extButtonNormalText.Text = "NormalText";
-            this.extButtonNormalText.UseVisualStyleBackColor = true;
             // 
             // TestTheme
             // 
