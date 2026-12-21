@@ -72,10 +72,6 @@ namespace ExtendedControls
         // size of side tabs, note backwards horz/vert
         public Size SideTabSize { get { return sideTabSize; } set { sideTabSize = value; SetAlignment(intalignment); } }
 
-        // same as TabPages except in in Left/Right mode. In this case its the real list.
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public List<TabPage> TabList { get; set; }
-
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         // don't use this - use Alignment
         public new TabSizeMode SizeMode { get { return base.SizeMode; } set { throw new NotImplementedException(); } }
@@ -94,7 +90,6 @@ namespace ExtendedControls
         public ExtTabControl() : base()
         {
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
-            TabList = new List<TabPage>();
         }
 
         public TabPage FindTabPageByName(string name)
@@ -190,11 +185,6 @@ namespace ExtendedControls
 
                         TabPages[tabreorderfirstclickedtab] = t2;        // swap
                         TabPages[mouseovertab] = t1;
-
-                        int ir = TabList.IndexOf(t1);              // swap real list
-                        int ir2 = TabList.IndexOf(t2);
-                        TabList[ir] = t2;
-                        TabList[ir2] = t1;
 
                         tabreorderfirstclickedtab = LastTabClicked = mouseovertab;
                         SelectedIndex = mouseovertab;
