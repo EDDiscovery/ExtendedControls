@@ -23,7 +23,7 @@ using System.Linq;
 
 namespace ExtendedControls
 {
-    public class ExtTabControl : TabControl, IThemeable, ITranslatableControl
+    public class ExtMultiTabControl : TabControl, IThemeable, ITranslatableControl
     {
         #region Properties
 
@@ -80,18 +80,50 @@ namespace ExtendedControls
         // don't use this - use Alignment
         public new TabSizeMode SizeMode { get { return base.SizeMode; } set { throw new NotImplementedException(); } }
 
+        // can't use this, use Add/Remove/Insert etc
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Obsolete("This property has been deprecated and should no longer be used.", true)]
+        public new TabPageCollection TabPages => throw new NotImplementedException();
+
+        // can't use this, use TabList.Count to know how many tabs
+        [Obsolete("This property has been deprecated and should no longer be used.", true)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public new int TabCount => throw new NotImplementedException();
+
+        // return physical index
+        public new int SelectedIndex {  get { return base.SelectedIndex; } set { base.SelectedIndex = value; } }
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public new TabPage SelectedTab { get { return base.SelectedTab; } set { SetSelectedTab(value);} }
+
+        [Obsolete("This property has been deprecated and should no longer be used.", true)]
+        public new void SelectTab(TabPage p) => throw new NotImplementedException();
+
+        public int MaximumNumberOfSideTabs { get; set; } = 9999;
+
+        public void Clear()
+        {
+            foreach( var x in TabList)
+            {
+                x.Dispose();
+            }
+            TabList.Clear();
+
+        }
+
         // reordering 
         public bool AllowDragReorder { get; set; } = false;
-        
-        // Tab clicked.. reports last tab clicked
-        public int LastTabClicked { get; private set; } = -1;
-        public void ClearLastTab() { LastTabClicked = -1; }
 
+        // Last tab clicked, you can clear if required
+        public TabPage LastTabClicked { get; private set; } = null;
+
+        public void ClearLastTab() { LastTabClicked = null; lastPhysicalTabClicked = -1; }
+        
         #endregion
 
         #region Initialisation and Helpers
 
-        public ExtTabControl() : base()
+        public ExtMultiTabControl() : base()
         {
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
             TabList = new List<TabPage>();
@@ -99,15 +131,39 @@ namespace ExtendedControls
 
         public TabPage FindTabPageByName(string name)
         {
-            foreach (TabPage p in TabPages)
-            {
-                if (p.Text.Equals(name, StringComparison.InvariantCultureIgnoreCase))
-                {
-                    return p;
-                }
-            }
+            return TabList.Where(x => x.Text.EqualsIIC(name)).FirstOrDefault();
+        }
 
-            return null;
+        // Use these to Add/Remove/Insert
+
+        public void Add(TabPage page)
+        {
+            TabList.Add(page);
+            if (isOperationalAlignmentLeftRight)
+                SideTabReorder();
+            else
+                base.TabPages.Add(page);
+        }
+        public void Remove(TabPage page)
+        {
+            if (base.TabPages.Contains(page))
+                base.TabPages.Remove(page);
+            page.Dispose();
+            TabList.Remove(page);
+            if (isOperationalAlignmentLeftRight)
+                SideTabReorder();
+        }
+
+        public void Insert(int insertpos, TabPage page)
+        {
+            TabList.Insert(insertpos, page);
+            if (isOperationalAlignmentLeftRight)
+            {
+                base.TabPages.Clear();
+                SideTabReorder();
+            }
+            else
+                base.TabPages.Insert(insertpos, page);
         }
 
         #endregion
@@ -116,13 +172,14 @@ namespace ExtendedControls
 
         private int tabreorderfirstclickedtab = -1;                      // -1 if not active
         private int leftrightresize = -1;                               // -1 if not active
-        private int mouseovertab = -1;                                  // -1 if not over
+        private int phymouseovertab = -1;                                  // -1 if not over
 
         private int itemsizewidth = 0;
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
-            LastTabClicked = TabAt(e.Location);                         // record the peristent LastTabClicked 
+            lastPhysicalTabClicked = TabAt(e.Location);                         // record the peristent lastTabClicked may be -1
+            LastTabClicked = lastPhysicalTabClicked >= 0 ? base.TabPages[lastPhysicalTabClicked] : null;
             //System.Diagnostics.Debug.WriteLine($"Tab Clicked on {LastTabClicked}");
             base.OnMouseDown(e);
         }
@@ -136,10 +193,10 @@ namespace ExtendedControls
         {
             CancelMouse();
 
-            if (mouseovertab != -1 && FlatStyle != FlatStyle.System)
+            if (phymouseovertab != -1 && FlatStyle != FlatStyle.System)
             {
                 Invalidate();
-                mouseovertab = -1;
+                phymouseovertab = -1;
             }
         }
 
@@ -166,38 +223,38 @@ namespace ExtendedControls
         {
             base.OnMouseMove(e);
 
-            int lastmouseovertab = mouseovertab;
+            int lastmouseovertab = phymouseovertab;
             
-            mouseovertab = TabAt(e.Location);
+            phymouseovertab = TabAt(e.Location);
 
             // so can't be resizing, and allowed, and left pressed, not arrows, and over a tab..
 
-            if (leftrightresize == -1 && AllowDragReorder && e.Button == MouseButtons.Left && TabPages[LastTabClicked] != uparrow && TabPages[LastTabClicked] != downarrow && mouseovertab != -1)
+            if (leftrightresize == -1 && AllowDragReorder && e.Button == MouseButtons.Left && base.TabPages[lastPhysicalTabClicked] != uparrow && base.TabPages[lastPhysicalTabClicked] != downarrow && phymouseovertab != -1)
             {
                 if (tabreorderfirstclickedtab == -1)
                 {
                     Cursor = Cursors.Hand;
-                    tabreorderfirstclickedtab = mouseovertab;
+                    tabreorderfirstclickedtab = phymouseovertab;
                 }
                 else
                 {
-                    if (mouseovertab != tabreorderfirstclickedtab && mouseovertab != -1 && TabPages[mouseovertab] != uparrow && TabPages[mouseovertab] != downarrow)
+                    if (phymouseovertab != tabreorderfirstclickedtab && phymouseovertab != -1 && base.TabPages[phymouseovertab] != uparrow && base.TabPages[phymouseovertab] != downarrow)
                     {
                         //System.Diagnostics.Debug.WriteLine($"Tab Mouse Move {tabreorderfirstclickedtab} to {mouseovertab}");
 
-                        TabPage t1 = TabPages[tabreorderfirstclickedtab];
-                        TabPage t2 = TabPages[mouseovertab];
+                        TabPage t1 = base.TabPages[tabreorderfirstclickedtab];
+                        TabPage t2 = base.TabPages[phymouseovertab];
 
-                        TabPages[tabreorderfirstclickedtab] = t2;        // swap
-                        TabPages[mouseovertab] = t1;
+                        base.TabPages[tabreorderfirstclickedtab] = t2;        // swap
+                        base.TabPages[phymouseovertab] = t1;
 
                         int ir = TabList.IndexOf(t1);              // swap real list
                         int ir2 = TabList.IndexOf(t2);
                         TabList[ir] = t2;
                         TabList[ir2] = t1;
 
-                        tabreorderfirstclickedtab = LastTabClicked = mouseovertab;
-                        SelectedIndex = mouseovertab;
+                        tabreorderfirstclickedtab = lastPhysicalTabClicked = phymouseovertab;
+                        base.SelectedIndex = phymouseovertab;
                     }
                 }
             }
@@ -231,36 +288,10 @@ namespace ExtendedControls
             }
 
             // need to invalidate to cause a repaint for mouse tab highlighting
-            if (lastmouseovertab != mouseovertab && FlatStyle != FlatStyle.System)
+            if (lastmouseovertab != phymouseovertab && FlatStyle != FlatStyle.System)
                 Invalidate();
         }
 
-
-        protected override void OnControlAdded(ControlEventArgs e)
-        {
-            base.OnControlAdded(e);
-
-            if (!preventdoubleaddremove)
-            {
-                TabList.Add((TabPage)e.Control);                   // keep a list of controls
-              // System.Diagnostics.Debug.WriteLine($"Added {e.Control.Name} {e.Control.Text}");
-                if (isOperationalAlignmentLeftRight)
-                    SideTabReorder();
-            }
-        }
-
-        protected override void OnControlRemoved(ControlEventArgs e)
-        {
-            base.OnControlRemoved(e);
-
-            if (!preventdoubleaddremove)
-            {
-                TabList.Remove((TabPage)e.Control);
-               // System.Diagnostics.Debug.WriteLine($"Removed {e.Control.Name} {e.Control.Text}");
-                if (isOperationalAlignmentLeftRight)
-                    SideTabReorder();
-            }
-        }
 
         protected override void OnSelectedIndexChanged(EventArgs e)
         {
@@ -371,17 +402,17 @@ namespace ExtendedControls
                 }
             }
 
-            if (TabCount > 0)
+            if (base.TabCount > 0)
             {
-                for (int i = TabCount - 1; i >= 0; i--)
+                for (int i = base.TabCount - 1; i >= 0; i--)
                 {
-                    if (i != SelectedIndex)
-                        DrawTab(i, e.Graphics, false, mouseovertab == i);
+                    if (i != base.SelectedIndex)
+                        DrawTab(i, e.Graphics, false, phymouseovertab == i);
                 }
 
                 // seen instances of SelectedIndex being set BEFORE tab up, meaning selected index is out of range
-                if (SelectedIndex >= 0 && SelectedIndex < TabCount)      // and if its selected, we did not draw it     -- seen it above TabCount.. protect
-                    DrawTab(SelectedIndex, e.Graphics, true, false);     // we paint the selected one last, in case it overwrites the other ones.
+                if (base.SelectedIndex >= 0 && base.SelectedIndex < base.TabCount)      // and if its selected, we did not draw it     -- seen it above TabCount.. protect
+                    DrawTab(base.SelectedIndex, e.Graphics, true, false);     // we paint the selected one last, in case it overwrites the other ones.
             }
 
             DrawBorder(e.Graphics);
@@ -406,9 +437,9 @@ namespace ExtendedControls
 
             Color tabtextc = (Enabled) ? ((selected) ? TextSelectedColor : TextNotSelectedColor) : TextNotSelectedColor.Multiply(TabDisabledScaling);
 
-            if (TabPages[i] == uparrow || TabPages[i] == downarrow)
+            if (base.TabPages[i] == uparrow || base.TabPages[i] == downarrow)
             {
-                int dir = TabPages[i] == uparrow ? 1 : -1;
+                int dir = base.TabPages[i] == uparrow ? 1 : -1;
                 Point pos1 = new Point(tabrect.XCenter(), tabrect.YCenter() - tabrect.Height / 4 * dir);
                 Point pos2 = new Point(tabrect.XCenter() - tabrect.Width / 4, tabrect.YCenter() + tabrect.Height / 4 * dir);
                 Point pos3 = new Point(tabrect.XCenter() + tabrect.Width / 4, tabrect.YCenter() + tabrect.Height / 4 * dir);
@@ -432,10 +463,10 @@ namespace ExtendedControls
 
                 TabStyle.DrawTab(gr, tabrect, i, selected, tabc1, tabc2, taboutline, base.Alignment, TabGradientDirection);
 
-                if (this.ImageList != null && this.TabPages[i].ImageIndex >= 0 && this.TabPages[i].ImageIndex < this.ImageList.Images.Count)
-                    tabimage = this.ImageList.Images[this.TabPages[i].ImageIndex];
+                if (this.ImageList != null && base.TabPages[i].ImageIndex >= 0 && base.TabPages[i].ImageIndex < this.ImageList.Images.Count)
+                    tabimage = this.ImageList.Images[base.TabPages[i].ImageIndex];
 
-                TabStyle.DrawText(gr, tabrect, i, selected, tabtextc, this.TabPages[i].Text, Font, tabimage, base.Alignment);
+                TabStyle.DrawText(gr, tabrect, i, selected, tabtextc, base.TabPages[i].Text, Font, tabimage, base.Alignment);
 
                 gr.SmoothingMode = SmoothingMode.Default;
             }
@@ -494,13 +525,13 @@ namespace ExtendedControls
 
                 bool debug = false;
 
-                sidetabs = DisplayRectangle.Height / ItemSize.Width;
+                sidetabs = Math.Min(DisplayRectangle.Height / ItemSize.Width, MaximumNumberOfSideTabs);
 
                 if (debug)
                 {
-                    System.Diagnostics.Debug.WriteLine($"SideTab begin with {sidetabs} slots and {TabPages.Count} pages");
+                    System.Diagnostics.Debug.WriteLine($"SideTab begin with {sidetabs} slots and {base.TabCount} pages");
                     for (int i = 0; i < Controls.Count; i++) System.Diagnostics.Debug.WriteLine($"   Control {i} : {Controls[i].Name}");
-                    for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   TabPage {i} : {TabPages[i].Name}");
+                    for (int i = 0; i < base.TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   TabPage {i} : {base.TabPages[i].Name}");
                 }
 
                 int totalrealslotsavailable = 0;
@@ -529,8 +560,8 @@ namespace ExtendedControls
 
                 int firstrealindex = needsuparrow ? 1 : 0;
 
-                int indexofuparrow = TabPages.IndexOf(uparrow);     // may be -1
-                int indexofdownarrow = TabPages.IndexOf(downarrow);
+                int indexofuparrow = base.TabPages.IndexOf(uparrow);     // may be -1
+                int indexofdownarrow = base.TabPages.IndexOf(downarrow);
 
                 if (debug)
                     System.Diagnostics.Debug.WriteLine($"   Realpointer {realpointer} up {indexofuparrow} nup {needsuparrow} dn {indexofdownarrow} ndn {needsdownarrow} realslots {totalrealslotsavailable} first index {firstrealindex}");
@@ -540,127 +571,134 @@ namespace ExtendedControls
                 {
                     if (indexofuparrow != 0)        // if not in right place
                     {
-                        TabPages.Remove(uparrow);   // possible unlikely removal
+                        base.TabPages.Remove(uparrow);   // possible unlikely removal
                         if (debug)
                             System.Diagnostics.Debug.WriteLine($"   Add up arrow");
-                        TabPages.Insert(0, uparrow);
+                        base.TabPages.Insert(0, uparrow);
                     }
                 }
                 else if (indexofuparrow>=0)
                 {
                     if (debug)
                         System.Diagnostics.Debug.WriteLine($"   Remove up arrow");
-                    TabPages.Remove(uparrow);
+                    base.TabPages.Remove(uparrow);
                 }
 
                 if (needsdownarrow)
                 {
-                    if (indexofdownarrow != TabPages.Count-1)       // must be the last slot
+                    if (indexofdownarrow == -1 || indexofdownarrow != base.TabPages.Count-1)       // must be the last slot
                     {
-                        TabPages.Remove(downarrow);   // Can occur after an add of a page and we already are in arrow situation
+                        base.TabPages.Remove(downarrow);   // Can occur after an add of a page and we already are in arrow situation
                         if (debug)
                             System.Diagnostics.Debug.WriteLine($"   Add down arrow");
-                        TabPages.Add(downarrow);
+                        base.TabPages.Add(downarrow);
                     }
                 }
                 else if (indexofdownarrow>=0)
                 {
                     if (debug)
                         System.Diagnostics.Debug.WriteLine($"   Remove down arrow");
-                    TabPages.Remove(downarrow);
+                    base.TabPages.Remove(downarrow);
                 }
 
                 if (debug)
                 {
                     Refresh();
                     for (int i = 0; i < Controls.Count; i++) System.Diagnostics.Debug.WriteLine($"   2Control {i} : {Controls[i].Name}");
-                    for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   2TabPage {i} : {TabPages[i].Name}");
+                    for (int i = 0; i < base.TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   2TabPage {i} : {base.TabPages[i].Name}");
                 }
 
                 // this has taken about 5 billion years to get right, and i still don't trust
 
-                if (sidetabs > 2)     // need some space to do anything
+                if (sidetabs >= 1)     // need some space to do anything
                 {
-                    int lastrealindex = TabPages.Count - (needsdownarrow ? 2 : 1);
+                    int lastrealindex = base.TabPages.Count - (needsdownarrow ? 2 : 1);
 
-                    int firstindex = TabList.IndexOf(TabPages[firstrealindex]);
+                    int firstindex = base.TabCount>firstrealindex ? TabList.IndexOf(base.TabPages[firstrealindex]) : -1;
 
-                    while (firstindex < realpointer)                // if first index is less than real pointer, then we have excess 
+                    if (firstindex >= 0)
                     {
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} remove entry at {firstrealindex} {TabList[firstindex].Name}");
-                        TabPages.Remove(TabList[firstindex]);
-                        if (debug)
-                            Refresh();
-                        firstindex++;
-                        lastrealindex--;
+                        while (firstindex < realpointer)                // if first index is less than real pointer, then we have excess 
+                        {
+                            if (debug)
+                                System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} remove entry at {firstrealindex} {TabList[firstindex].Name}");
+                            base.TabPages.Remove(TabList[firstindex]);
+                            if (debug)
+                                Refresh();
+                            firstindex++;
+                            lastrealindex--;
+                        }
+
+                        int inserpos = 0;
+                        while (firstindex > realpointer)                // if first index is greater than real pointer (so
+                        {
+                            if (debug)
+                                System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} add entry at {realpointer + inserpos}");
+                            base.TabPages.Insert(firstrealindex + inserpos, TabList[realpointer + inserpos]);
+                            if (debug)
+                                Refresh();
+                            firstindex--;
+                            inserpos++;
+                            lastrealindex++;
+                        }
                     }
 
-                    int inserpos = 0;
-                    while (firstindex > realpointer)                // if first index is greater than real pointer (so
                     {
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} add entry at {realpointer + inserpos}");
-                        TabPages.Insert(firstrealindex + inserpos, TabList[realpointer + inserpos]);
-                        if (debug)
-                            Refresh();
-                        firstindex--;
-                        inserpos++;
-                        lastrealindex++;
-                    }
+                        int numberpresent = lastrealindex - firstrealindex + 1;
 
-                    int numberpresent = lastrealindex - firstrealindex + 1;
+                        int inserpos = realpointer + numberpresent;
+                        while (numberpresent < totalrealslotsavailable && inserpos < TabList.Count)
+                        {
+                            if (debug)
+                                System.Diagnostics.Debug.WriteLine($"add entry at end {lastrealindex + 1} {TabList[inserpos].Name}");
+                            base.TabPages.Insert(lastrealindex + 1, TabList[inserpos]);
+                            if (debug)
+                                Refresh();
+                            lastrealindex++;
+                            inserpos++;
+                            numberpresent++;
+                        }
 
-                    inserpos = realpointer + numberpresent;
-                    while (numberpresent < totalrealslotsavailable && inserpos < TabList.Count)
-                    {
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"add entry at end {lastrealindex + 1} {TabList[inserpos].Name}");
-                        TabPages.Insert(lastrealindex + 1, TabList[inserpos]);
-                        if (debug)
-                            Refresh();
-                        lastrealindex++;
-                        inserpos++;
-                        numberpresent++;
-                    }
+                        int removeindex = firstindex + totalrealslotsavailable;
 
-                    int removeindex = firstindex + totalrealslotsavailable;
-
-                    while (numberpresent > totalrealslotsavailable)
-                    {
-                        var entry = TabPages[TabPages.Count-2];         // we must have a down arrow, so it must be the last but 1 to remove...
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} remove entry at end {entry.Name}");
-                        System.Diagnostics.Debug.Assert(TabPages.Contains(entry));
-                        Controls.Remove(entry);
-                        if (debug)
-                            Refresh();
-                        removeindex++;
-                        numberpresent--;
+                        while (numberpresent > totalrealslotsavailable)
+                        {
+                            var entry = base.TabPages[base.TabPages.Count - 2];         // we must have a down arrow, so it must be the last but 1 to remove...
+                            if (debug)
+                                System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} remove entry at end {entry.Name}");
+                            System.Diagnostics.Debug.Assert(base.TabPages.Contains(entry));
+                            Controls.Remove(entry);
+                            if (debug)
+                                Refresh();
+                            removeindex++;
+                            numberpresent--;
+                        }
                     }
 
                     //for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"SideTab Exit Control {i} : {Controls[i].Name} {TabPages[i].Name}");
 
                     if (realselected == null)
-                        realselected = SelectedTab;
+                    {
+                        realselected = base.TabPages.Count >= 1 && base.TabPages[0] != uparrow ? base.TabPages[0] : base.TabPages.Count >= 2 && base.TabPages[1] != uparrow ? base.TabPages[1] : null;
+                    }
 
-                    if (SelectedTab != realselected)            // the one we want is not selected
+                    if (realselected != null && SelectedTab != realselected)            // the one we want is not selected
                     {
                         int dir = SelectedTab == uparrow ? -1 : SelectedTab == downarrow ? 1 : 0;       // determine if we pressed an up/down
 
-                        if (TabPages.Contains(realselected))    // if its still there, select it
+                        if (base.TabPages.Contains(realselected))    // if its still there, select it
                             SelectedTab = realselected;
                         else if (dir == 1)
-                            SelectedTab = TabPages[1];      // if we pressed down, select the top one
+                            SelectedTab = base.TabPages[1];      // if we pressed down, select the top one
                         else
-                            SelectedTab = TabPages[TabPages.Count - 2];   // else select the bottom one
+                            SelectedTab = base.TabPages[base.TabPages.Count - 2];   // else select the bottom one
                     }
                 }
 
                 if (debug)
                 {
                     for (int i = 0; i < Controls.Count; i++) System.Diagnostics.Debug.WriteLine($"   3Control {i} : {Controls[i].Name}");
-                    for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   3TabPage {i} : {TabPages[i].Name}");
+                    for (int i = 0; i < base.TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   3TabPage {i} : {base.TabPages[i].Name}");
                 }
                 ResumeLayout();
             }
@@ -717,8 +755,8 @@ namespace ExtendedControls
                 }
                 else
                 {
-                    TabPages.Remove(uparrow);
-                    TabPages.Remove(downarrow);
+                    base.TabPages.Remove(uparrow);
+                    base.TabPages.Remove(downarrow);
                     base.SizeMode = TabSizeMode.Normal;
                     SetItemSizeForTopBottom();
                 }
@@ -744,7 +782,7 @@ namespace ExtendedControls
         }
         private int TabAt(Point position)
         {
-            int count = TabCount;
+            int count = base.TabCount;
             for (int i = 0; i < count; i++)
             {
                 if (GetTabRect(i).Contains(position))
@@ -752,6 +790,17 @@ namespace ExtendedControls
             }
 
             return -1;
+        }
+
+        private void SetSelectedTab(TabPage p)
+        {
+            if (base.TabPages.Contains(p))
+                base.SelectedTab = p;
+            else if ( TabList.Contains(p))
+            {
+                realpointer = TabList.IndexOf(p);       // TBD improve
+                SideTabReorder();
+            }
         }
 
 
@@ -839,8 +888,8 @@ namespace ExtendedControls
         int realpointer = 0;
 
 
-
         bool preventdoubleaddremove = false;
+        private int lastPhysicalTabClicked = -1;
 
         #endregion
     }

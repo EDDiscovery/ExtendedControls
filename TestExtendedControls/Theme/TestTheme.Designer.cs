@@ -88,7 +88,7 @@
             this.extNumericUpDown1 = new ExtendedControls.ExtNumericUpDown();
             this.extGroupBox1 = new ExtendedControls.ExtGroupBox();
             this.extRadioButton2 = new ExtendedControls.ExtRadioButton();
-            this.extTabControl1 = new ExtendedControls.ExtTabControl();
+            this.extTabControl1 = new ExtendedControls.ExtMultiTabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.extButtonTabPage1a = new ExtendedControls.ExtButton();
             this.extButtonTabPage1 = new ExtendedControls.ExtButton();
@@ -2231,7 +2231,7 @@
         private ExtendedControls.ExtListBox extListBox1;
         private ExtendedControls.ExtScrollBar extScrollBar2;
         private ExtendedControls.ExtTextBox extTextBox1;
-        private ExtendedControls.ExtTabControl extTabControl1;
+        private ExtendedControls.ExtMultiTabControl extTabControl1;
         private System.Windows.Forms.TabPage tabPage1;
         private System.Windows.Forms.TabPage tabPage2;
         private ExtendedControls.ExtCheckBox extCheckBox1;

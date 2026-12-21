@@ -46,8 +46,7 @@ namespace TestExtendedControls
 
             while (tabpageno <14)
             {
-                tabControl1.TabPages.Add(MakeTabPage(tabpageno));
-            //    tabControl2.TabPages.Add(MakeTabPage(tabpageno));
+                tabControl1.Add(MakeTabPage(tabpageno));
                 tabpageno++;
             }
 
@@ -154,12 +153,18 @@ namespace TestExtendedControls
 
         private void extButtonAddTab_Click(object sender, EventArgs e)
         {
-            tabControl1.TabPages.Add(MakeTabPage(tabpageno++));
+            tabControl1.Add(MakeTabPage(tabpageno++));
+        }
+        private void extButtonInsertTab_Click(object sender, EventArgs e)
+        {
+            if ( tabControl1.TabList.Count >= 2)
+                tabControl1.Insert(tabControl1.TabList[1],MakeTabPage(tabpageno++));
         }
 
         private void extButtonRemoveTab_Click(object sender, EventArgs e)
         {
-            tabControl1.TabPages.Remove(tabControl1.TabList[0]);
+            if ( tabControl1.SelectedTab!=null)
+                tabControl1.Remove(tabControl1.SelectedTab);
         }
 
         private void extButtonPosition_Click(object sender, EventArgs e)
@@ -186,5 +191,6 @@ namespace TestExtendedControls
         {
             tabControl1.SideTabReorder();
         }
+
     }
 }

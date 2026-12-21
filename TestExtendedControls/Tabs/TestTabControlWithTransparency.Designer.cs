@@ -36,7 +36,7 @@
             this.Column2 = new ExtendedControls.ExtDataGridViewColumnAutoComplete();
             this.extDataGridViewColumnAutoComplete1 = new ExtendedControls.ExtDataGridViewColumnAutoComplete();
             this.extDataGridViewColumnAutoComplete2 = new ExtendedControls.ExtDataGridViewColumnAutoComplete();
-            this.extTabControl1 = new ExtendedControls.ExtTabControl();
+            this.extTabControl1 = new ExtendedControls.ExtMultiTabControl();
             this.extButton8 = new ExtendedControls.ExtButton();
             this.extButton10 = new ExtendedControls.ExtButton();
             this.extButton9 = new ExtendedControls.ExtButton();
@@ -277,7 +277,7 @@
         private ExtendedControls.ExtButton extButton8;
         private ExtendedControls.ExtButton extButton9;
         private ExtendedControls.ExtButton extButton10;
-        private ExtendedControls.ExtTabControl extTabControl1;
+        private ExtendedControls.ExtMultiTabControl extTabControl1;
         private ExtendedControls.ExtDataGridViewColumnAutoComplete extDataGridViewColumnAutoComplete1;
         private ExtendedControls.ExtDataGridViewColumnAutoComplete extDataGridViewColumnAutoComplete2;
     }

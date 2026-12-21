@@ -31,7 +31,7 @@
             this.components = new System.ComponentModel.Container();
             ExtendedControls.TabStyleSquare tabStyleSquare3 = new ExtendedControls.TabStyleSquare();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.extTabControl1 = new ExtendedControls.ExtTabControl();
+            this.extTabControl1 = new ExtendedControls.ExtMultiTabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tabPage2 = new System.Windows.Forms.TabPage();
             this.extPanelDataGridViewScroll1 = new ExtendedControls.ExtPanelDataGridViewScroll();
@@ -364,7 +364,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn Two;
         private System.Windows.Forms.DataGridViewTextBoxColumn Three;
         private ExtendedControls.ExtScrollBar extScrollBar1;
-        private ExtendedControls.ExtTabControl extTabControl1;
+        private ExtendedControls.ExtMultiTabControl extTabControl1;
         private System.Windows.Forms.TabPage tabPage1;
         private System.Windows.Forms.TabPage tabPage2;
         private System.Windows.Forms.ToolTip toolTip1;

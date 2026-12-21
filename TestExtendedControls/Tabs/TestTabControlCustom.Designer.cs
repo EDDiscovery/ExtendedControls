@@ -45,8 +45,9 @@
             this.extButtonRemoveTab = new ExtendedControls.ExtButton();
             this.extButtonAddTab = new ExtendedControls.ExtButton();
             this.buttonTCFont = new ExtendedControls.ExtButton();
-            this.tabControl2 = new ExtendedControls.ExtTabControl();
-            this.tabControl1 = new ExtendedControls.ExtTabControl();
+            this.tabControl2 = new ExtendedControls.ExtMultiTabControl();
+            this.tabControl1 = new ExtendedControls.ExtMultiTabControl();
+            this.extButtonInsertTab = new ExtendedControls.ExtButton();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -64,6 +65,7 @@
             this.panel1.Controls.Add(this.extButtonFormFont);
             this.panel1.Controls.Add(this.buttonTC2Font);
             this.panel1.Controls.Add(this.extButtonRemoveTab);
+            this.panel1.Controls.Add(this.extButtonInsertTab);
             this.panel1.Controls.Add(this.extButtonAddTab);
             this.panel1.Controls.Add(this.buttonTCFont);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
@@ -242,7 +244,7 @@
             this.extButtonRemoveTab.BackColor2 = System.Drawing.Color.Red;
             this.extButtonRemoveTab.ButtonDisabledScaling = 0.5F;
             this.extButtonRemoveTab.GradientDirection = 90F;
-            this.extButtonRemoveTab.Location = new System.Drawing.Point(419, 59);
+            this.extButtonRemoveTab.Location = new System.Drawing.Point(467, 59);
             this.extButtonRemoveTab.MouseOverScaling = 1.3F;
             this.extButtonRemoveTab.MouseSelectedScaling = 1.3F;
             this.extButtonRemoveTab.Name = "extButtonRemoveTab";
@@ -355,6 +357,21 @@
         System.Drawing.SystemColors.Control};
             this.tabControl1.ThemeColorSet = -1;
             // 
+            // extButtonInsertTab
+            // 
+            this.extButtonInsertTab.BackColor2 = System.Drawing.Color.Red;
+            this.extButtonInsertTab.ButtonDisabledScaling = 0.5F;
+            this.extButtonInsertTab.GradientDirection = 90F;
+            this.extButtonInsertTab.Location = new System.Drawing.Point(419, 59);
+            this.extButtonInsertTab.MouseOverScaling = 1.3F;
+            this.extButtonInsertTab.MouseSelectedScaling = 1.3F;
+            this.extButtonInsertTab.Name = "extButtonInsertTab";
+            this.extButtonInsertTab.Size = new System.Drawing.Size(42, 23);
+            this.extButtonInsertTab.TabIndex = 22;
+            this.extButtonInsertTab.Text = "+";
+            this.extButtonInsertTab.UseVisualStyleBackColor = true;
+            this.extButtonInsertTab.Click += new System.EventHandler(this.extButtonInsertTab_Click);
+            // 
             // TestTabControlCustom
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -372,7 +389,7 @@
 
         #endregion
 
-        private ExtendedControls.ExtTabControl tabControl1;
+        private ExtendedControls.ExtMultiTabControl tabControl1;
         private System.Windows.Forms.Panel panel1;
         private ExtendedControls.ExtButton extButton2;
         private ExtendedControls.ExtButton extButton1;
@@ -386,8 +403,9 @@
         private ExtendedControls.ExtButton extButtonRemoveTab;
         private ExtendedControls.ExtButton extButtonAddTab;
         private ExtendedControls.ExtButton extButtonT85Std;
-        private ExtendedControls.ExtTabControl tabControl2;
+        private ExtendedControls.ExtMultiTabControl tabControl2;
         private ExtendedControls.ExtButton extButtonPosition;
         private ExtendedControls.ExtButton extButtonTest;
+        private ExtendedControls.ExtButton extButtonInsertTab;
     }
 }

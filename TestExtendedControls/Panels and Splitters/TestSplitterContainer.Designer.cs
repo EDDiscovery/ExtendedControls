@@ -36,7 +36,7 @@
             this.extButton3 = new ExtendedControls.ExtButton();
             this.extButton2 = new ExtendedControls.ExtButton();
             this.extButton1 = new ExtendedControls.ExtButton();
-            this.extTabControl1 = new ExtendedControls.ExtTabControl();
+            this.extTabControl1 = new ExtendedControls.ExtMultiTabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tabPage2 = new System.Windows.Forms.TabPage();
             this.panelTop.SuspendLayout();
@@ -189,7 +189,7 @@
         private ExtendedControls.ExtButton extButton2;
         private ExtendedControls.ExtButton extButton1;
         private ExtendedControls.ExtButton extButton3;
-        private ExtendedControls.ExtTabControl extTabControl1;
+        private ExtendedControls.ExtMultiTabControl extTabControl1;
         private System.Windows.Forms.TabPage tabPage1;
         private System.Windows.Forms.TabPage tabPage2;
     }
