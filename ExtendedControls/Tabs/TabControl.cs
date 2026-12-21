@@ -236,73 +236,6 @@ namespace ExtendedControls
         }
 
 
-        protected override void OnControlAdded(ControlEventArgs e)
-        {
-            base.OnControlAdded(e);
-
-            if (!preventdoubleaddremove)
-            {
-                TabList.Add((TabPage)e.Control);                   // keep a list of controls
-              // System.Diagnostics.Debug.WriteLine($"Added {e.Control.Name} {e.Control.Text}");
-                if (isOperationalAlignmentLeftRight)
-                    SideTabReorder();
-            }
-        }
-
-        protected override void OnControlRemoved(ControlEventArgs e)
-        {
-            base.OnControlRemoved(e);
-
-            if (!preventdoubleaddremove)
-            {
-                TabList.Remove((TabPage)e.Control);
-               // System.Diagnostics.Debug.WriteLine($"Removed {e.Control.Name} {e.Control.Text}");
-                if (isOperationalAlignmentLeftRight)
-                    SideTabReorder();
-            }
-        }
-
-        protected override void OnSelectedIndexChanged(EventArgs e)
-        {
-            base.OnSelectedIndexChanged(e);
-
-            if (preventdoubleaddremove)
-                return;
-
-            //System.Diagnostics.Debug.WriteLine($"Selected index {SelectedIndex}");
-
-            if (SelectedTab == uparrow)
-            {
-                if (realpointer > 0)
-                {
-                    realpointer--;
-                    if (realpointer == 1)
-                        realpointer = 0;
-                    SideTabReorder();
-                }
-            }
-            else if (SelectedTab == downarrow)
-            {
-                int totaltabs = ClientRectangle.Height / ItemSize.Width;
-                int tabavailable = totaltabs - 1;       // 1 less for up..
-
-                if (realpointer < TabList.Count - tabavailable)
-                {
-                    if (realpointer == 0)
-                        realpointer = 2;
-                    else
-                        realpointer++;
-                    SideTabReorder();
-                }
-            }
-            else
-            {
-                realselected = SelectedTab;
-            }
-
-            //for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"SI Control {i} : {Controls[i].Name} {TabPages[i].Name}");
-        }
-
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
@@ -318,20 +251,6 @@ namespace ExtendedControls
             if (FlatStyle != FlatStyle.System)
                 SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.ResizeRedraw, true);
         }
-
-        protected override void OnResize(EventArgs e)
-        {
-            base.OnResize(e);
-
-            // only if in alignement left/right and we have tabs we check to see if number of tab slots changed, if so, recalc
-            if (isOperationalAlignmentLeftRight && TabList.Count > 0)
-            {
-                int totaltabsspace = DisplayRectangle.Height / ItemSize.Width;
-                if (totaltabsspace != sidetabs)
-                    SideTabReorder();
-            }
-        }
-
 
 #endregion
 
@@ -480,194 +399,6 @@ namespace ExtendedControls
 
         #region Helpers
 
-        // set up side tabs - in side tab mode
-        public void SideTabReorder()
-        {
-            System.Diagnostics.Debug.Assert(preventdoubleaddremove == false);
-            System.Diagnostics.Debug.Assert(base.Alignment == TabAlignment.Left || base.Alignment == TabAlignment.Right);
-
-            preventdoubleaddremove = true;  // prevent up/down and add/remove affecting the real list
-
-            if (TabList.Count > 0)
-            {
-                SuspendLayout();
-
-                bool debug = false;
-
-                sidetabs = DisplayRectangle.Height / ItemSize.Width;
-
-                if (debug)
-                {
-                    System.Diagnostics.Debug.WriteLine($"SideTab begin with {sidetabs} slots and {TabPages.Count} pages");
-                    for (int i = 0; i < Controls.Count; i++) System.Diagnostics.Debug.WriteLine($"   Control {i} : {Controls[i].Name}");
-                    for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   TabPage {i} : {TabPages[i].Name}");
-                }
-
-                int totalrealslotsavailable = 0;
-                bool needsuparrow = false, needsdownarrow = false;
-
-                if (sidetabs > 2) // need space to do anything. If not, we remove all arrows at least
-                {
-                    while (true)
-                    {
-                        totalrealslotsavailable = sidetabs;
-
-                        needsuparrow = realpointer > 0;
-                        if (needsuparrow)
-                            totalrealslotsavailable--;
-
-                        needsdownarrow = realpointer + totalrealslotsavailable < TabList.Count;
-                        if (needsdownarrow)
-                            totalrealslotsavailable--;
-
-                        if (realpointer > 0 && realpointer + totalrealslotsavailable > TabList.Count)
-                            realpointer--;
-                        else
-                            break;
-                    }
-                }
-
-                int firstrealindex = needsuparrow ? 1 : 0;
-
-                int indexofuparrow = TabPages.IndexOf(uparrow);     // may be -1
-                int indexofdownarrow = TabPages.IndexOf(downarrow);
-
-                if (debug)
-                    System.Diagnostics.Debug.WriteLine($"   Realpointer {realpointer} up {indexofuparrow} nup {needsuparrow} dn {indexofdownarrow} ndn {needsdownarrow} realslots {totalrealslotsavailable} first index {firstrealindex}");
-
-                // add/remove arrows
-                if (needsuparrow)
-                {
-                    if (indexofuparrow != 0)        // if not in right place
-                    {
-                        TabPages.Remove(uparrow);   // possible unlikely removal
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"   Add up arrow");
-                        TabPages.Insert(0, uparrow);
-                    }
-                }
-                else if (indexofuparrow>=0)
-                {
-                    if (debug)
-                        System.Diagnostics.Debug.WriteLine($"   Remove up arrow");
-                    TabPages.Remove(uparrow);
-                }
-
-                if (needsdownarrow)
-                {
-                    if (indexofdownarrow != TabPages.Count-1)       // must be the last slot
-                    {
-                        TabPages.Remove(downarrow);   // Can occur after an add of a page and we already are in arrow situation
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"   Add down arrow");
-                        TabPages.Add(downarrow);
-                    }
-                }
-                else if (indexofdownarrow>=0)
-                {
-                    if (debug)
-                        System.Diagnostics.Debug.WriteLine($"   Remove down arrow");
-                    TabPages.Remove(downarrow);
-                }
-
-                if (debug)
-                {
-                    Refresh();
-                    for (int i = 0; i < Controls.Count; i++) System.Diagnostics.Debug.WriteLine($"   2Control {i} : {Controls[i].Name}");
-                    for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   2TabPage {i} : {TabPages[i].Name}");
-                }
-
-                // this has taken about 5 billion years to get right, and i still don't trust
-
-                if (sidetabs > 2)     // need some space to do anything
-                {
-                    int lastrealindex = TabPages.Count - (needsdownarrow ? 2 : 1);
-
-                    int firstindex = TabList.IndexOf(TabPages[firstrealindex]);
-
-                    while (firstindex < realpointer)                // if first index is less than real pointer, then we have excess 
-                    {
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} remove entry at {firstrealindex} {TabList[firstindex].Name}");
-                        TabPages.Remove(TabList[firstindex]);
-                        if (debug)
-                            Refresh();
-                        firstindex++;
-                        lastrealindex--;
-                    }
-
-                    int inserpos = 0;
-                    while (firstindex > realpointer)                // if first index is greater than real pointer (so
-                    {
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} add entry at {realpointer + inserpos}");
-                        TabPages.Insert(firstrealindex + inserpos, TabList[realpointer + inserpos]);
-                        if (debug)
-                            Refresh();
-                        firstindex--;
-                        inserpos++;
-                        lastrealindex++;
-                    }
-
-                    int numberpresent = lastrealindex - firstrealindex + 1;
-
-                    inserpos = realpointer + numberpresent;
-                    while (numberpresent < totalrealslotsavailable && inserpos < TabList.Count)
-                    {
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"add entry at end {lastrealindex + 1} {TabList[inserpos].Name}");
-                        TabPages.Insert(lastrealindex + 1, TabList[inserpos]);
-                        if (debug)
-                            Refresh();
-                        lastrealindex++;
-                        inserpos++;
-                        numberpresent++;
-                    }
-
-                    int removeindex = firstindex + totalrealslotsavailable;
-
-                    while (numberpresent > totalrealslotsavailable)
-                    {
-                        var entry = TabPages[TabPages.Count-2];         // we must have a down arrow, so it must be the last but 1 to remove...
-                        if (debug)
-                            System.Diagnostics.Debug.WriteLine($"{firstindex} {realpointer} remove entry at end {entry.Name}");
-                        System.Diagnostics.Debug.Assert(TabPages.Contains(entry));
-                        Controls.Remove(entry);
-                        if (debug)
-                            Refresh();
-                        removeindex++;
-                        numberpresent--;
-                    }
-
-                    //for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"SideTab Exit Control {i} : {Controls[i].Name} {TabPages[i].Name}");
-
-                    if (realselected == null)
-                        realselected = SelectedTab;
-
-                    if (SelectedTab != realselected)            // the one we want is not selected
-                    {
-                        int dir = SelectedTab == uparrow ? -1 : SelectedTab == downarrow ? 1 : 0;       // determine if we pressed an up/down
-
-                        if (TabPages.Contains(realselected))    // if its still there, select it
-                            SelectedTab = realselected;
-                        else if (dir == 1)
-                            SelectedTab = TabPages[1];      // if we pressed down, select the top one
-                        else
-                            SelectedTab = TabPages[TabPages.Count - 2];   // else select the bottom one
-                    }
-                }
-
-                if (debug)
-                {
-                    for (int i = 0; i < Controls.Count; i++) System.Diagnostics.Debug.WriteLine($"   3Control {i} : {Controls[i].Name}");
-                    for (int i = 0; i < TabPages.Count; i++) System.Diagnostics.Debug.WriteLine($"   3TabPage {i} : {TabPages[i].Name}");
-                }
-                ResumeLayout();
-            }
-
-            preventdoubleaddremove = false;
-        }
-
         // Change flat style
         private void SetFlatStyle(FlatStyle fsstyle)
         {
@@ -713,7 +444,6 @@ namespace ExtendedControls
                 {
                     base.SizeMode = TabSizeMode.Fixed;
                     base.ItemSize = SideTabSize;
-                    SideTabReorder();
                 }
                 else
                 {
@@ -831,16 +561,9 @@ namespace ExtendedControls
         private FlatStyle flatstyle = FlatStyle.System;
         private TabStyleCustom tabstyle = new TabStyleSquare();     // change for the shape of tabs.
         private Color transparency = Color.Transparent;
-        int sidetabs = 0;       // current side tabs as set up by SetupReorder
         public Size sideTabSize = new Size(20, 100);
         TabPage uparrow = new TabPage() { Text = "Up", Name = "Up" };
         TabPage downarrow = new TabPage() { Text = "Down", Name = "Down" };
-        TabPage realselected = null;
-        int realpointer = 0;
-
-
-
-        bool preventdoubleaddremove = false;
 
         #endregion
     }

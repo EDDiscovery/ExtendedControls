@@ -159,7 +159,7 @@ namespace TestExtendedControls
 
         private void extButtonRemoveTab_Click(object sender, EventArgs e)
         {
-            tabControl1.TabPages.Remove(tabControl1.TabList[0]);
+            tabControl1.TabPages.Remove(tabControl1.SelectedTab);
         }
 
         private void extButtonPosition_Click(object sender, EventArgs e)
@@ -184,7 +184,6 @@ namespace TestExtendedControls
 
         private void extButtonTest_Click(object sender, EventArgs e)
         {
-            tabControl1.SideTabReorder();
         }
     }
 }
