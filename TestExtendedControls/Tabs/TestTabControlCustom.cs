@@ -110,11 +110,13 @@ namespace TestExtendedControls
             if (tabstyle == 2)
                 tabControl2.TabStyle = tabControl1.TabStyle = new ExtendedControls.TabStyleSquare();
             if (tabstyle == 3)
-                tabControl2.TabStyle = tabControl1.TabStyle = new ExtendedControls.TabStyleLeftSlant();
-            if (tabstyle == 4)
                 tabControl2.TabStyle = tabControl1.TabStyle = new ExtendedControls.TabStyleRoundedButtons();
+            if (tabstyle == 4)
+                tabControl2.TabStyle = tabControl1.TabStyle = new ExtendedControls.TabStyleLeftSlant();
+            if (tabstyle == 5)
+                tabControl2.TabStyle = tabControl1.TabStyle = new ExtendedControls.TabStyleRightSlant();
 
-            tabstyle = (tabstyle + 1) % 5;
+            tabstyle = (tabstyle + 1) % 6;
         }
 
         private void buttonFlatStyle_Click(object sender, EventArgs e)
